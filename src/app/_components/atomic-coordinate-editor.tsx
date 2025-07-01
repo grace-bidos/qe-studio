@@ -4,7 +4,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { NGLViewer } from './ngl-viewer';
 import { AtomTable } from './atom-table';
 import { DistanceTable } from './distance-table';
-import { atomsToPdb } from '~/lib/atom-types';
+import { atomsToPdb, parseXyzBlock, AtomUtils } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
 
 export function AtomicCoordinateEditor() {
@@ -23,6 +23,10 @@ export function AtomicCoordinateEditor() {
   // State for atoms
   const [atomsA, setAtomsA] = useState<Atom[]>(sampleAtomsA);
   const [atomsB, setAtomsB] = useState<Atom[]>(sampleAtomsB);
+  
+  // State for tracking original atoms on load
+  const [originalAtomsAOnLoad, setOriginalAtomsAOnLoad] = useState<Atom[]>([]);
+  const [originalAtomsBOnLoad, setOriginalAtomsBOnLoad] = useState<Atom[]>([]);
   
   // State for table selections
   const [selectedRowsA, setSelectedRowsA] = useState<number[]>([]);
@@ -53,8 +57,6 @@ export function AtomicCoordinateEditor() {
   
   // Refs
   const nglViewerRef = useRef<HTMLDivElement>(null);
-  const tableARef = useRef<HTMLTableElement>(null);
-  const tableBRef = useRef<HTMLTableElement>(null);
 
   // Color calculation
   const getColorForTable = useCallback((table: 'A' | 'B') => {
@@ -79,6 +81,138 @@ export function AtomicCoordinateEditor() {
         return null;
     }
   }, [colorModeA, colorModeB, rgbInputA, rgbInputB]);
+
+  // Callback functions for Table A
+  const handlePasteA = useCallback(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const parsedAtoms = parseXyzBlock(text);
+      if (parsedAtoms.length > 0) {
+        setOriginalAtomsAOnLoad([...parsedAtoms]);
+        setAtomsA([...parsedAtoms]);
+      } else {
+        alert('クリップボードのXYZデータが無効です。');
+      }
+    } catch (error) {
+      console.error('Failed to paste from clipboard:', error);
+      alert('クリップボードからの読み取りに失敗しました。');
+    }
+  }, []);
+
+  const handleCopyA = useCallback(() => {
+    const lines = atomsA.map(atom => 
+      `${atom.symbol.padEnd(2, ' ')} ${atom.x.toFixed(10).padStart(16, ' ')} ${atom.y.toFixed(10).padStart(16, ' ')} ${atom.z.toFixed(10).padStart(16, ' ')} ${atom.f1} ${atom.f2} ${atom.f3}`.trim()
+    );
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      console.log('Copied to clipboard');
+    }).catch(err => {
+      console.error('Failed to copy to clipboard:', err);
+    });
+  }, [atomsA]);
+
+  const handleShiftA = useCallback((dx: number, dy: number, dz: number) => {
+    const newAtoms = [...atomsA];
+    for (const rowIndex of selectedRowsA) {
+      const atom = newAtoms[rowIndex];
+      if (atom) {
+        atom.x += dx;
+        atom.y += dy;
+        atom.z += dz;
+      }
+    }
+    setAtomsA(newAtoms);
+  }, [atomsA, selectedRowsA]);
+
+  const handleCommitCurrentStateA = useCallback(() => {
+    setOriginalAtomsAOnLoad([...atomsA]);
+  }, [atomsA]);
+
+  const handleApplyGlobalShiftA = useCallback((shiftX: number, shiftY: number, shiftZ: number) => {
+    if (originalAtomsAOnLoad.length === 0) return;
+    
+    const shiftedAtoms = originalAtomsAOnLoad.map(atom => ({
+      ...atom,
+      x: atom.x - shiftX,
+      y: atom.y - shiftY,
+      z: atom.z - shiftZ
+    }));
+    
+    setAtomsA(shiftedAtoms);
+  }, [originalAtomsAOnLoad]);
+
+  const handleRevertGlobalShiftA = useCallback(() => {
+    if (originalAtomsAOnLoad.length === 0) {
+      setAtomsA([]);
+      return;
+    }
+    setAtomsA([...originalAtomsAOnLoad]);
+  }, [originalAtomsAOnLoad]);
+
+  // Callback functions for Table B
+  const handlePasteB = useCallback(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const parsedAtoms = parseXyzBlock(text);
+      if (parsedAtoms.length > 0) {
+        setOriginalAtomsBOnLoad([...parsedAtoms]);
+        setAtomsB([...parsedAtoms]);
+      } else {
+        alert('クリップボードのXYZデータが無効です。');
+      }
+    } catch (error) {
+      console.error('Failed to paste from clipboard:', error);
+      alert('クリップボードからの読み取りに失敗しました。');
+    }
+  }, []);
+
+  const handleCopyB = useCallback(() => {
+    const lines = atomsB.map(atom => 
+      `${atom.symbol.padEnd(2, ' ')} ${atom.x.toFixed(10).padStart(16, ' ')} ${atom.y.toFixed(10).padStart(16, ' ')} ${atom.z.toFixed(10).padStart(16, ' ')} ${atom.f1} ${atom.f2} ${atom.f3}`.trim()
+    );
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      console.log('Copied to clipboard');
+    }).catch(err => {
+      console.error('Failed to copy to clipboard:', err);
+    });
+  }, [atomsB]);
+
+  const handleShiftB = useCallback((dx: number, dy: number, dz: number) => {
+    const newAtoms = [...atomsB];
+    for (const rowIndex of selectedRowsB) {
+      const atom = newAtoms[rowIndex];
+      if (atom) {
+        atom.x += dx;
+        atom.y += dy;
+        atom.z += dz;
+      }
+    }
+    setAtomsB(newAtoms);
+  }, [atomsB, selectedRowsB]);
+
+  const handleCommitCurrentStateB = useCallback(() => {
+    setOriginalAtomsBOnLoad([...atomsB]);
+  }, [atomsB]);
+
+  const handleApplyGlobalShiftB = useCallback((shiftX: number, shiftY: number, shiftZ: number) => {
+    if (originalAtomsBOnLoad.length === 0) return;
+    
+    const shiftedAtoms = originalAtomsBOnLoad.map(atom => ({
+      ...atom,
+      x: atom.x - shiftX,
+      y: atom.y - shiftY,
+      z: atom.z - shiftZ
+    }));
+    
+    setAtomsB(shiftedAtoms);
+  }, [originalAtomsBOnLoad]);
+
+  const handleRevertGlobalShiftB = useCallback(() => {
+    if (originalAtomsBOnLoad.length === 0) {
+      setAtomsB([]);
+      return;
+    }
+    setAtomsB([...originalAtomsBOnLoad]);
+  }, [originalAtomsBOnLoad]);
 
   // Refresh 3D viewer
   const refresh3DViewer = useCallback(() => {
@@ -153,21 +287,25 @@ export function AtomicCoordinateEditor() {
     
     try {
       const parts = input.trim().split(/[ ,]+/).map(parseFloat);
-      const [dx, dy, dz] = parts;
-      if (parts.length !== 3 || isNaN(dx) || isNaN(dy) || isNaN(dz)) {
+      if (parts.length !== 3) {
+        alert('3つの数値を正しく入力してください。');
+        return;
+      }
+      const [dx, dy, dz] = parts as [number, number, number];
+      if (isNaN(dx) || isNaN(dy) || isNaN(dz)) {
         alert('3つの数値を正しく入力してください。');
         return;
       }
       
-      const tableRef = table === 'A' ? tableARef : tableBRef;
-      if (tableRef.current && (tableRef.current as any).shiftSelected && 
-          typeof dx === 'number' && typeof dy === 'number' && typeof dz === 'number') {
-        (tableRef.current as any).shiftSelected(dx, dy, dz);
+      if (table === 'A') {
+        handleShiftA(dx, dy, dz);
+      } else {
+        handleShiftB(dx, dy, dz);
       }
     } catch (error) {
       alert('3つの数値を正しく入力してください。');
     }
-  }, []);
+  }, [handleShiftA, handleShiftB]);
 
   // Handle align copy
   const handleAlignCopy = useCallback(() => {
@@ -368,19 +506,25 @@ export function AtomicCoordinateEditor() {
             onAtomsChange={setAtomsA}
             selectedRows={selectedRowsA}
             onSelectedRowsChange={setSelectedRowsA}
+            onPasteRequest={handlePasteA}
+            onCopyRequest={handleCopyA}
+            onShiftRequest={handleShiftA}
+            onCommitCurrentState={handleCommitCurrentStateA}
+            onApplyGlobalShift={handleApplyGlobalShiftA}
+            onRevertGlobalShift={handleRevertGlobalShiftA}
           />
           
           {/* Table A Controls */}
           <div className="space-y-2">
             <div className="flex gap-1">
               <button 
-                onClick={() => tableARef.current && (tableARef.current as any).pasteFromClipboard?.()}
+                onClick={handlePasteA}
                 className="px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
               >
                 Paste A
               </button>
               <button 
-                onClick={() => tableARef.current && (tableARef.current as any).copyToClipboard?.()}
+                onClick={handleCopyA}
                 className="px-2 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600"
               >
                 Copy A
@@ -394,7 +538,7 @@ export function AtomicCoordinateEditor() {
             </div>
             
             <button 
-              onClick={() => tableARef.current && (tableARef.current as any).commitCurrentState?.()}
+              onClick={handleCommitCurrentStateA}
               className="w-full px-2 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600"
             >
               現在の座標を確定 (A)
@@ -465,8 +609,6 @@ export function AtomicCoordinateEditor() {
               </div>
             </div>
           </div>
-          
-          <div ref={tableARef} style={{ display: 'none' }} />
         </div>
 
         {/* Table B Column */}
@@ -478,19 +620,25 @@ export function AtomicCoordinateEditor() {
             onAtomsChange={setAtomsB}
             selectedRows={selectedRowsB}
             onSelectedRowsChange={setSelectedRowsB}
+            onPasteRequest={handlePasteB}
+            onCopyRequest={handleCopyB}
+            onShiftRequest={handleShiftB}
+            onCommitCurrentState={handleCommitCurrentStateB}
+            onApplyGlobalShift={handleApplyGlobalShiftB}
+            onRevertGlobalShift={handleRevertGlobalShiftB}
           />
           
           {/* Table B Controls */}
           <div className="space-y-2">
             <div className="flex gap-1">
               <button 
-                onClick={() => tableBRef.current && (tableBRef.current as any).pasteFromClipboard?.()}
+                onClick={handlePasteB}
                 className="px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
               >
                 Paste B
               </button>
               <button 
-                onClick={() => tableBRef.current && (tableBRef.current as any).copyToClipboard?.()}
+                onClick={handleCopyB}
                 className="px-2 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600"
               >
                 Copy B
@@ -504,7 +652,7 @@ export function AtomicCoordinateEditor() {
             </div>
             
             <button 
-              onClick={() => tableBRef.current && (tableBRef.current as any).commitCurrentState?.()}
+              onClick={handleCommitCurrentStateB}
               className="w-full px-2 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600"
             >
               現在の座標を確定 (B)
@@ -582,8 +730,6 @@ export function AtomicCoordinateEditor() {
               Align → B
             </button>
           </div>
-          
-          <div ref={tableBRef} style={{ display: 'none' }} />
         </div>
 
         {/* Distance Table Column */}
