@@ -1,0 +1,89 @@
+[
+  {
+    "scenario": "基本操作",
+    "operations_match": true,
+    "atoms_a_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "atoms_b_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "distances_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "overall_match": true
+  },
+  {
+    "scenario": "グローバルシフト",
+    "operations_match": true,
+    "atoms_a_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "atoms_b_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "distances_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "overall_match": true
+  },
+  {
+    "scenario": "アライメント",
+    "operations_match": true,
+    "atoms_a_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "atoms_b_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "distances_comparison": {
+      "count_match": true,
+      "pyqt_count": 10,
+      "t3_count": 10,
+      "differences": [],
+      "max_diff": 0.0,
+      "all_within_tolerance": true
+    },
+    "overall_match": true
+  }
+]
