@@ -94,12 +94,13 @@ export function NGLViewer({
     }
   }, []);
 
-  // Expose methods to parent components
+  // Expose methods to parent components immediately when ready
   useEffect(() => {
     if (viewerRef.current) {
       (viewerRef.current as any).loadPDB = loadPDB;
       (viewerRef.current as any).removeModel = removeModel;
       (viewerRef.current as any).setBackground = setBackground;
+      console.log('NGL viewer methods attached to element');
     }
   }, [loadPDB, removeModel, setBackground]);
 

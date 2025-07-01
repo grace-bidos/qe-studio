@@ -215,11 +215,33 @@ export function AtomicCoordinateEditor() {
   }, [originalAtomsBOnLoad]);
 
   // Refresh 3D viewer
-  const refresh3DViewer = useCallback(() => {
+  const refresh3DViewer = useCallback((retryCount = 0) => {
     if (!nglViewerRef.current) return;
     
-    const viewerElement = nglViewerRef.current.querySelector('div') as any;
-    if (!viewerElement || !viewerElement.setBackground || !viewerElement.loadPDB || !viewerElement.removeModel) return;
+    // The NGLViewer component attaches methods to the actual 3D viewer div
+    // Look for the div with style attributes that contains the actual viewer
+    const viewerElement = nglViewerRef.current.querySelector('div[style*="width"][style*="height"]') as any;
+    if (!viewerElement || !viewerElement.setBackground || !viewerElement.loadPDB || !viewerElement.removeModel) {
+      console.log('NGL viewer methods not ready yet or element not found', {
+        viewerElement: !!viewerElement,
+        setBackground: !!viewerElement?.setBackground,
+        loadPDB: !!viewerElement?.loadPDB,
+        removeModel: !!viewerElement?.removeModel,
+        retryCount
+      });
+      
+      // Retry up to 50 times (5 seconds) if methods are not ready
+      if (retryCount < 50) {
+        setTimeout(() => {
+          refresh3DViewer(retryCount + 1);
+        }, 100);
+      } else {
+        console.warn('NGL viewer methods not available after maximum retries');
+      }
+      return;
+    }
+    
+    console.log('NGL viewer methods found, proceeding with rendering');
 
     // Set background
     viewerElement.setBackground(backgroundColor);
