@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { LatestPost } from "~/app/_components/post";
 import { MolecularViewer } from "~/app/_components/molecular-viewer";
-// import { MolstarViewer } from "~/app/_components/molstar-viewer";
+import { MolstarViewer } from "~/app/_components/molstar-viewer";
 import { auth } from "~/server/auth";
 import { api, HydrateClient } from "~/trpc/server";
 
@@ -23,6 +23,10 @@ export default async function Home() {
           </h1>
           <div className="flex justify-center">
             <MolecularViewer width={600} height={400} />
+          </div>
+          <div className="mt-8">
+            <h2 className="text-3xl font-bold mb-4">Molstar React 実装テスト</h2>
+            <MolstarViewer />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-8">
             <Link
