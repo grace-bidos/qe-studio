@@ -95,3 +95,7 @@ temp_verification.py
 # Temporary files
 *.tmp
 *.temp
+
+# playwright test results
+playwright-report/
+test-results/
