@@ -57,6 +57,8 @@ export function AtomicCoordinateEditor() {
   
   // Refs
   const nglViewerRef = useRef<HTMLDivElement>(null);
+  const prevCoordsARef = useRef({ x: '', y: '', z: '' });
+  const prevCoordsBRef = useRef({ x: '', y: '', z: '' });
 
   // Color calculation
   const getColorForTable = useCallback((table: 'A' | 'B') => {
@@ -500,6 +502,32 @@ export function AtomicCoordinateEditor() {
     updateCoordDisplay('B', atomsB, selectedRowsB);
   }, [atomsB, selectedRowsB, updateCoordDisplay]);
 
+  // Table A グローバルシフト連動
+  const handleShiftTableAChange = useCallback((checked: boolean) => {
+    setShiftTableA(checked);
+    if (checked) {
+      const shiftX = parseFloat(coordA.x) || 0;
+      const shiftY = parseFloat(coordA.y) || 0;
+      const shiftZ = parseFloat(coordA.z) || 0;
+      handleApplyGlobalShiftA(shiftX, shiftY, shiftZ);
+    } else {
+      handleRevertGlobalShiftA();
+    }
+  }, [coordA.x, coordA.y, coordA.z, handleApplyGlobalShiftA, handleRevertGlobalShiftA]);
+
+  // Table B グローバルシフト連動
+  const handleShiftTableBChange = useCallback((checked: boolean) => {
+    setShiftTableB(checked);
+    if (checked) {
+      const shiftX = parseFloat(coordB.x) || 0;
+      const shiftY = parseFloat(coordB.y) || 0;
+      const shiftZ = parseFloat(coordB.z) || 0;
+      handleApplyGlobalShiftB(shiftX, shiftY, shiftZ);
+    } else {
+      handleRevertGlobalShiftB();
+    }
+  }, [coordB.x, coordB.y, coordB.z, handleApplyGlobalShiftB, handleRevertGlobalShiftB]);
+
   return (
     <div className="w-full max-w-7xl mx-auto p-4 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-4 text-center">原子座標エディタ</h1>
@@ -578,7 +606,7 @@ export function AtomicCoordinateEditor() {
                 <input 
                   type="checkbox" 
                   checked={shiftTableA} 
-                  onChange={(e) => setShiftTableA(e.target.checked)} 
+                  onChange={(e) => handleShiftTableAChange(e.target.checked)} 
                 />
                 <span className="text-xs">Shift Table A by Selected Coords</span>
               </label>
@@ -692,7 +720,7 @@ export function AtomicCoordinateEditor() {
                 <input 
                   type="checkbox" 
                   checked={shiftTableB} 
-                  onChange={(e) => setShiftTableB(e.target.checked)} 
+                  onChange={(e) => handleShiftTableBChange(e.target.checked)} 
                 />
                 <span className="text-xs">Shift Table B by Selected Coords</span>
               </label>
