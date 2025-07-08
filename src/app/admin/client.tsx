@@ -67,7 +67,7 @@ export default function AdminPageClient() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       onClick={() => approveUser.mutate({ userId: user.id })}
-                      disabled={approveUser.isLoading}
+                      disabled={approveUser.isPending}
                       className="text-green-600 hover:text-green-900 disabled:opacity-50"
                     >
                       承認
@@ -132,7 +132,7 @@ export default function AdminPageClient() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       onClick={() => revokeApproval.mutate({ userId: user.id })}
-                      disabled={revokeApproval.isLoading}
+                      disabled={revokeApproval.isPending}
                       className="text-red-600 hover:text-red-900 disabled:opacity-50"
                     >
                       承認取り消し
