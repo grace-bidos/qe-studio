@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npm run build",
+  "framework": "nextjs",
+  "installCommand": "npm install",
+  "env": {
+    "NEXTAUTH_URL": {
+      "@type": "system",
+      "@value": "VERCEL_URL"
+    }
+  }
+}
