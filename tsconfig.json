@@ -38,5 +38,5 @@
     "**/*.js",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "pyqt-venv", "pyqt_env", "scripts", "vitest.setup.ts"]
 }

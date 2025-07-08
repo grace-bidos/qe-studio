@@ -10,6 +10,14 @@ import {
 } from '@tanstack/react-table';
 import { AtomUtils } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
+import {
+  Table as ShadcnTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '~/components/ui/table';
 
 interface AtomTableProps {
   name: string;
@@ -46,6 +54,8 @@ export function AtomTable({
   const columns = useMemo(() => [
     columnHelper.accessor('symbol', {
       header: 'Atom',
+      size: 50,
+      minSize: 50,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -72,6 +82,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('x', {
       header: 'x',
+      size: 120,
+      minSize: 120,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -98,6 +110,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('y', {
       header: 'y',
+      size: 120,
+      minSize: 120,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -124,6 +138,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('z', {
       header: 'z',
+      size: 120,
+      minSize: 120,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -150,6 +166,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('f1', {
       header: 'flag1',
+      size: 60,
+      minSize: 60,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -176,6 +194,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('f2', {
       header: 'flag2',
+      size: 60,
+      minSize: 60,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -202,6 +222,8 @@ export function AtomTable({
     }),
     columnHelper.accessor('f3', {
       header: 'flag3',
+      size: 60,
+      minSize: 60,
       cell: ({ row, getValue, column }) => {
         const isEditing = editingCell?.row === row.index && editingCell?.column === column.id;
         return isEditing ? (
@@ -291,47 +313,48 @@ export function AtomTable({
 
   return (
     <div className="w-full">
-      <div className="border rounded-lg overflow-hidden bg-white">
-        <table className="w-full text-xs">
-          <thead className="bg-gray-50">
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th 
-                    key={header.id} 
-                    className="px-2 py-1 text-left font-medium text-gray-700 border-b"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.map(row => (
-              <tr 
-                key={row.id}
-                className={`
-                  cursor-pointer border-b hover:bg-gray-50
-                  ${selectedRows.includes(row.index) ? 'bg-blue-100' : ''}
-                `}
-                onClick={(e) => handleRowClick(row.index, e.ctrlKey || e.metaKey)}
-              >
-                {row.getVisibleCells().map(cell => (
-                  <td key={cell.id} className="px-1 py-0.5 border-r">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ShadcnTable>
+        <TableHeader>
+          {table.getHeaderGroups().map(headerGroup => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map(header => (
+                <TableHead 
+                  key={header.id}
+                  style={{ minWidth: header.column.columnDef.minSize }}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.map(row => (
+            <TableRow 
+              key={row.id}
+              className={`
+                cursor-pointer
+                ${selectedRows.includes(row.index) ? 'bg-blue-100' : ''}
+              `}
+              onClick={(e) => handleRowClick(row.index, e.ctrlKey || e.metaKey)}
+            >
+              {row.getVisibleCells().map(cell => (
+                <TableCell 
+                  key={cell.id}
+                  style={{ minWidth: cell.column.columnDef.minSize }}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </ShadcnTable>
     </div>
   );
 }
