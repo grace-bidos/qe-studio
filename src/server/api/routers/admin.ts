@@ -16,9 +16,8 @@ export const adminRouter = createTRPCRouter({
         name: true,
         email: true,
         image: true,
-        createdAt: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { email: "asc" },
     });
     return users;
   }),
