@@ -84,7 +84,8 @@ pids
 # typescript
 *.tsbuildinfo
 
-# Test results
+# Test results and output files
+output/
 pyqt_result_*.xyz
 pyqt_distances.txt
 verification_report.md
@@ -99,3 +100,6 @@ temp_verification.py
 # playwright test results
 playwright-report/
 test-results/
+
+# Prevent nested clones
+qe-studio/
