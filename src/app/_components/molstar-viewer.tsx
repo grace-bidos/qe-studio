@@ -14,17 +14,18 @@ export const MolstarViewer = () => {
         const { DefaultPluginSpec } = await import('molstar/lib/mol-plugin/spec');
         const { createPluginUI } = await import('molstar/lib/mol-plugin-ui/index');
         
-        await import('molstar/build/viewer/molstar.css');
+        // await import('molstar/build/viewer/molstar.css');
 
         const plugin = await createPluginUI({
           target: viewerRef.current,
+          render: (component: any, container: Element) => {
+            // Default React rendering
+            const React = require('react');
+            const ReactDOM = require('react-dom');
+            ReactDOM.render(component, container);
+          },
           spec: {
             ...DefaultPluginSpec(),
-          },
-          render: {
-            canvas3d: {
-              backgroundColor: [0.9, 0.9, 0.9] as [number, number, number],
-            },
           },
         });
 

@@ -48,9 +48,9 @@ export function parseXyzBlock(text: string): Atom[] {
       x: parseFloat(match.groups.x),
       y: parseFloat(match.groups.y), 
       z: parseFloat(match.groups.z),
-      f1: match.groups.f1 || "",
-      f2: match.groups.f2 || "",
-      f3: match.groups.f3 || ""
+      f1: match.groups.f1 ?? "",
+      f2: match.groups.f2 ?? "",
+      f3: match.groups.f3 ?? ""
     });
   }
   

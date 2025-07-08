@@ -7,6 +7,13 @@ import { DistanceTable } from './distance-table';
 import { atomsToPdb, parseXyzBlock, AtomUtils } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
 
+// Type definition for NGL viewer element with dynamically added methods
+interface NGLViewerElement extends Element {
+  setBackground: (color: string) => void;
+  loadPDB: (id: string, pdb: string, color: string, opacity: number, showLabel: boolean) => void;
+  removeModel: (id: string) => void;
+}
+
 export function AtomicCoordinateEditor() {
   // Sample data for testing
   const sampleAtomsA: Atom[] = [
@@ -222,8 +229,8 @@ export function AtomicCoordinateEditor() {
     
     // The NGLViewer component attaches methods to the actual 3D viewer div
     // Look for the div with style attributes that contains the actual viewer
-    const viewerElement = nglViewerRef.current.querySelector('div[style*="width"][style*="height"]') as any;
-    if (!viewerElement || !viewerElement.setBackground || !viewerElement.loadPDB || !viewerElement.removeModel) {
+    const viewerElement = nglViewerRef.current.querySelector('div[style*="width"][style*="height"]') as NGLViewerElement | null;
+    if (!viewerElement?.setBackground || !viewerElement.loadPDB || !viewerElement.removeModel) {
       console.log('NGL viewer methods not ready yet or element not found', {
         viewerElement: !!viewerElement,
         setBackground: !!viewerElement?.setBackground,
@@ -251,7 +258,7 @@ export function AtomicCoordinateEditor() {
     // Handle Model A
     if (showA && atomsA.length > 0) {
       const pdbA = atomsToPdb(atomsA);
-      const colorA = getColorForTable('A');
+      const colorA = getColorForTable('A') || 'skyblue';
       const opacityAValue = transparentA ? 0.3 : opacityA / 100.0;
       viewerElement.loadPDB('A', pdbA, colorA, opacityAValue, showLabelA);
     } else {
@@ -261,7 +268,7 @@ export function AtomicCoordinateEditor() {
     // Handle Model B  
     if (showB && atomsB.length > 0) {
       const pdbB = atomsToPdb(atomsB);
-      const colorB = getColorForTable('B');
+      const colorB = getColorForTable('B') || 'salmon';
       const opacityBValue = transparentB ? 0.3 : opacityB / 100.0;
       viewerElement.loadPDB('B', pdbB, colorB, opacityBValue, showLabelB);
     } else {
@@ -506,9 +513,9 @@ export function AtomicCoordinateEditor() {
   const handleShiftTableAChange = useCallback((checked: boolean) => {
     setShiftTableA(checked);
     if (checked) {
-      const shiftX = parseFloat(coordA.x) || 0;
-      const shiftY = parseFloat(coordA.y) || 0;
-      const shiftZ = parseFloat(coordA.z) || 0;
+      const shiftX = parseFloat(coordA.x) ?? 0;
+      const shiftY = parseFloat(coordA.y) ?? 0;
+      const shiftZ = parseFloat(coordA.z) ?? 0;
       handleApplyGlobalShiftA(shiftX, shiftY, shiftZ);
     } else {
       handleRevertGlobalShiftA();
@@ -519,9 +526,9 @@ export function AtomicCoordinateEditor() {
   const handleShiftTableBChange = useCallback((checked: boolean) => {
     setShiftTableB(checked);
     if (checked) {
-      const shiftX = parseFloat(coordB.x) || 0;
-      const shiftY = parseFloat(coordB.y) || 0;
-      const shiftZ = parseFloat(coordB.z) || 0;
+      const shiftX = parseFloat(coordB.x) ?? 0;
+      const shiftY = parseFloat(coordB.y) ?? 0;
+      const shiftZ = parseFloat(coordB.z) ?? 0;
       handleApplyGlobalShiftB(shiftX, shiftY, shiftZ);
     } else {
       handleRevertGlobalShiftB();

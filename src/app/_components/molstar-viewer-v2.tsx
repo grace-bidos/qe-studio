@@ -48,17 +48,18 @@ export const MolstarViewerV2 = () => {
           const { DefaultPluginSpec } = await import('molstar/lib/mol-plugin/spec');
           
           // Import CSS
-          await import('molstar/build/viewer/molstar.css');
+          // await import('molstar/build/viewer/molstar.css');
 
           const plugin = await createPluginUI({
             target: viewerRef.current,
+            render: (component: any, container: Element) => {
+              // Default React rendering
+              const React = require('react');
+              const ReactDOM = require('react-dom');
+              ReactDOM.render(component, container);
+            },
             spec: {
               ...DefaultPluginSpec(),
-            },
-            render: {
-              canvas3d: {
-                backgroundColor: [0.95, 0.95, 0.95] as [number, number, number],
-              },
             },
           });
 
@@ -78,7 +79,7 @@ export const MolstarViewerV2 = () => {
 
         } catch (fallbackError) {
           console.error('Both initialization methods failed:', fallbackError);
-          setError(`Failed to initialize Molstar viewer: ${fallbackError.message}`);
+          setError(`Failed to initialize Molstar viewer: ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`);
           return;
         }
       }
