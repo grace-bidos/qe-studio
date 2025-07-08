@@ -1,6 +1,8 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { type DefaultSession, type NextAuthConfig } from "next-auth";
 import DiscordProvider from "next-auth/providers/discord";
+import Credentials from "next-auth/providers/credentials";
+import { z } from "zod";
 
 import { db } from "~/server/db";
 
@@ -14,6 +16,7 @@ declare module "next-auth" {
   interface Session extends DefaultSession {
     user: {
       id: string;
+      isAdmin: boolean;
       // ...other properties
       // role: UserRole;
     } & DefaultSession["user"];
@@ -32,6 +35,60 @@ declare module "next-auth" {
  */
 export const authConfig = {
   providers: [
+    Credentials({
+      name: "email",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        name: { label: "Name", type: "text" },
+        isSignUp: { label: "Sign Up", type: "text" },
+      },
+      async authorize(credentials) {
+        const parsedCredentials = z
+          .object({ 
+            email: z.string().email(),
+            name: z.string().optional(),
+            isSignUp: z.string().optional(),
+          })
+          .safeParse(credentials);
+
+        if (!parsedCredentials.success) {
+          return null;
+        }
+
+        const { email, name, isSignUp } = parsedCredentials.data;
+
+        // Check if user already exists
+        let user = await db.user.findUnique({
+          where: { email },
+        });
+
+        if (isSignUp === "true") {
+          // Sign up - create new user if doesn't exist
+          if (user) {
+            throw new Error("User already exists");
+          }
+          
+          user = await db.user.create({
+            data: {
+              email,
+              name: name || null,
+              isApproved: false,
+            },
+          });
+        } else {
+          // Sign in - user must exist
+          if (!user) {
+            throw new Error("User not found");
+          }
+        }
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+        };
+      },
+    }),
     DiscordProvider,
     /**
      * ...add more providers here.
@@ -45,11 +102,27 @@ export const authConfig = {
   ],
   adapter: PrismaAdapter(db),
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (!user?.email) return false;
+      
+      // Check if user exists and is approved
+      const existingUser = await db.user.findUnique({
+        where: { email: user.email },
+      });
+      
+      if (existingUser && !existingUser.isApproved) {
+        // User exists but not approved - redirect to pending approval page
+        return "/auth/pending-approval";
+      }
+      
+      return true;
+    },
     session: ({ session, user }) => ({
       ...session,
       user: {
         ...session.user,
         id: user.id,
+        isAdmin: user.email === "tadashi240312@gmail.com",
       },
     }),
   },
