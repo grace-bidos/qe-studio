@@ -9,6 +9,14 @@ import {
 } from '@tanstack/react-table';
 import { calculateDistance } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '~/components/ui/table';
 
 interface DistanceRow {
   rowNumber: string;
@@ -59,6 +67,8 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
   const columns = useMemo(() => [
     columnHelper.accessor('rowNumber', {
       header: 'Row #',
+      size: 60,
+      minSize: 60,
       cell: info => (
         <div className="text-right px-1 py-0.5">
           {info.getValue()}
@@ -67,6 +77,8 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
     }),
     columnHelper.accessor('atomA', {
       header: 'Atom A',
+      size: 70,
+      minSize: 70,
       cell: info => (
         <div className="text-center px-1 py-0.5">
           {info.getValue()}
@@ -75,6 +87,8 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
     }),
     columnHelper.accessor('atomB', {
       header: 'Atom B',
+      size: 70,
+      minSize: 70,
       cell: info => (
         <div className="text-center px-1 py-0.5">
           {info.getValue()}
@@ -83,6 +97,8 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
     }),
     columnHelper.accessor('distance', {
       header: 'Distance (Å)',
+      size: 100,
+      minSize: 100,
       cell: info => (
         <div className="text-right px-1 py-0.5">
           {info.getValue()}
@@ -132,43 +148,41 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
 
   return (
     <div className="w-full">
-      <div className="border rounded-lg overflow-hidden bg-white">
-        <table className="w-full text-xs">
-          <thead className="bg-gray-50">
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th 
-                    key={header.id} 
-                    className="px-2 py-1 text-left font-medium text-gray-700 border-b"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.map(row => (
-              <tr 
-                key={row.id}
-                className="border-b hover:bg-gray-50"
-              >
-                {row.getVisibleCells().map(cell => (
-                  <td key={cell.id} className="px-1 py-0.5 border-r">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map(headerGroup => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map(header => (
+                <TableHead 
+                  key={header.id}
+                  style={{ minWidth: header.column.columnDef.minSize }}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.map(row => (
+            <TableRow key={row.id}>
+              {row.getVisibleCells().map(cell => (
+                <TableCell 
+                  key={cell.id}
+                  style={{ minWidth: cell.column.columnDef.minSize }}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       
       <div className="mt-2">
         <button
