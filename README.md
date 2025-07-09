@@ -1,6 +1,28 @@
-# Create T3 App
+# QE Studio
 
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+
+## Demo Authentication
+
+アプリケーション全体をパスワードで保護するデモ認証機能が実装されています。
+
+### セットアップ
+
+1. 環境変数を設定します：
+   - `DEMO_PASSWORD`: デモアクセス用のパスワード
+   - `DEMO_SESSION_TOKEN`: セッション管理用のランダムな文字列
+
+2. `.env.local` ファイルの例：
+   ```
+   DEMO_PASSWORD="demo2025"
+   DEMO_SESSION_TOKEN="qe-studio-demo-session-2025"
+   ```
+
+### 使い方
+
+- アプリケーションにアクセスすると、自動的にログインページ (`/login`) にリダイレクトされます
+- 設定したパスワードを入力してログインします
+- ログアウトボタンからセッションを終了できます
 
 ## What's next? How do I make an app with this?
 
