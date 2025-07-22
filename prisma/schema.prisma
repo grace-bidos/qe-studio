@@ -55,17 +55,19 @@ model Session {
 }
 
 model User {
-    id            String    @id @default(cuid())
+    id            String        @id @default(cuid())
     name          String?
-    email         String?   @unique
+    email         String?       @unique
     emailVerified DateTime?
     image         String?
-    isApproved    Boolean   @default(false)
+    isApproved    Boolean       @default(false)
     approvedAt    DateTime?
     approvedBy    String?
     accounts      Account[]
     sessions      Session[]
     posts         Post[]
+    qeFiles       QEFile[]
+    calculations  Calculation[]
 }
 
 model VerificationToken {
@@ -74,4 +76,71 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+// Quantum Espressoファイル管理用モデル
+model QEFile {
+    id              String        @id @default(cuid())
+    userId          String
+    filename        String        // オリジナルファイル名
+    fileType        FileType      // ファイルタイプ（入力、出力、構造）
+    filePath        String        // Supabase Storageのパス
+    contentHash     String        // ファイルのハッシュ値（重複チェック用）
+    metadata        Json?         // ファイルのメタデータ（原子数、化学式など）
+    uploadDate      DateTime      @default(now())
+    fileSize        Int           // ファイルサイズ（バイト）
+    user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+    inputCalculations   Calculation[] @relation("InputFile")
+    outputCalculations  Calculation[] @relation("OutputFile")
+
+    @@index([userId])
+    @@index([fileType])
+    @@index([contentHash])
+}
+
+// Quantum Espresso計算管理用モデル
+model Calculation {
+    id                String              @id @default(cuid())
+    userId            String
+    inputFileId       String
+    outputFileId      String?             // 計算完了後に設定
+    calculationType   CalculationType     // 計算タイプ
+    status            CalculationStatus   @default(QUEUED)
+    startTime         DateTime?           // 計算開始時刻
+    endTime           DateTime?           // 計算完了時刻
+    errorMessage      String?             // エラーメッセージ
+    parameters        Json?               // 計算パラメータ
+    results           Json?               // 計算結果
+    createdAt         DateTime            @default(now())
+    updatedAt         DateTime            @updatedAt
+    user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+    inputFile         QEFile              @relation("InputFile", fields: [inputFileId], references: [id])
+    outputFile        QEFile?             @relation("OutputFile", fields: [outputFileId], references: [id])
+
+    @@index([userId])
+    @@index([status])
+    @@index([calculationType])
+    @@index([createdAt])
+}
+
+enum FileType {
+    INPUT        // 入力ファイル（.in, .inp）
+    OUTPUT       // 出力ファイル（.out）
+    STRUCTURE    // 構造ファイル（.cif, .xyz, .xsf）
+}
+
+enum CalculationType {
+    SCF          // 自己無撞着場計算
+    BANDS        // バンド構造計算
+    DOS          // 状態密度計算
+    RELAX        // 構造最適化
+    VC_RELAX     // 格子定数最適化
+    MD           // 分子動力学
+}
+
+enum CalculationStatus {
+    QUEUED       // キューイング中
+    RUNNING      // 実行中
+    COMPLETED    // 完了
+    FAILED       // 失敗
 }
