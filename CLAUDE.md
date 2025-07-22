@@ -97,9 +97,7 @@ Test files locations:
 
 ## Language Capabilities
 
-- 日本語で回答すること - Respond in Japanese when requested
-- Default language is English unless specified
-
+- 日本語で回答すること - Respond in Japanese
 ## Development Guidelines
 
 1. **T3 Stack Best Practices**:
