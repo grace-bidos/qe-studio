@@ -1,0 +1,16 @@
+# QE Studio 簡易計算サーバー用依存関係
+
+# Web Framework (必須)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Data Validation (必須)
+pydantic==2.10.4
+
+# Scientific Computing (オプション - ASEが利用できない場合はフォールバック)
+ase==3.25.0
+numpy>=1.24.0
+
+# Development
+pytest==8.3.4
+httpx==0.28.1  # テスト用
