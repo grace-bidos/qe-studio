@@ -4,8 +4,10 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { NGLViewer } from './ngl-viewer';
 import { AtomTable } from './atom-table';
 import { DistanceTable } from './distance-table';
-import { atomsToPdb, parseXyzBlock, AtomUtils } from '~/lib/atom-types';
+import { EnhancedControls } from './enhanced-controls';
+import { atomsToPdb, parseXyzBlock } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
+import { api } from '~/trpc/react';
 
 // Type definition for NGL viewer element with dynamically added methods
 interface NGLViewerElement extends Element {
@@ -64,8 +66,6 @@ export function AtomicCoordinateEditor() {
   
   // Refs
   const nglViewerRef = useRef<HTMLDivElement>(null);
-  const prevCoordsARef = useRef({ x: '', y: '', z: '' });
-  const prevCoordsBRef = useRef({ x: '', y: '', z: '' });
 
   // Color calculation
   const getColorForTable = useCallback((table: 'A' | 'B') => {
@@ -119,43 +119,93 @@ export function AtomicCoordinateEditor() {
     });
   }, [atomsA]);
 
-  const handleShiftA = useCallback((dx: number, dy: number, dz: number) => {
-    const newAtoms = [...atomsA];
-    for (const rowIndex of selectedRowsA) {
-      const atom = newAtoms[rowIndex];
-      if (atom) {
-        atom.x += dx;
-        atom.y += dy;
-        atom.z += dz;
+  // フェーズ1: Python移行版のシフト処理 (ストラングラーパターン)
+  const shiftAtomsMutation = api.calculations.shiftAtoms.useMutation();
+  
+  const handleShiftA = useCallback(async (dx: number, dy: number, dz: number) => {
+    try {
+      // Python API経由で座標シフト処理を実行
+      const shiftedAtoms = await shiftAtomsMutation.mutateAsync({
+        atoms: atomsA,
+        selectedIndices: selectedRowsA,
+        dx,
+        dy,
+        dz,
+      });
+      
+      setAtomsA(shiftedAtoms);
+    } catch (error) {
+      console.error('Shift operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      const newAtoms = [...atomsA];
+      for (const rowIndex of selectedRowsA) {
+        const atom = newAtoms[rowIndex];
+        if (atom) {
+          atom.x += dx;
+          atom.y += dy;
+          atom.z += dz;
+        }
       }
+      setAtomsA(newAtoms);
     }
-    setAtomsA(newAtoms);
-  }, [atomsA, selectedRowsA]);
+  }, [atomsA, selectedRowsA, shiftAtomsMutation]);
 
   const handleCommitCurrentStateA = useCallback(() => {
     setOriginalAtomsAOnLoad([...atomsA]);
   }, [atomsA]);
 
-  const handleApplyGlobalShiftA = useCallback((shiftX: number, shiftY: number, shiftZ: number) => {
+  // フェーズ1: Python移行版のグローバルシフト処理
+  const applyGlobalShiftMutation = api.calculations.applyGlobalShift.useMutation();
+  
+  const handleApplyGlobalShiftA = useCallback(async (shiftX: number, shiftY: number, shiftZ: number) => {
     if (originalAtomsAOnLoad.length === 0) return;
     
-    const shiftedAtoms = originalAtomsAOnLoad.map(atom => ({
-      ...atom,
-      x: atom.x - shiftX,
-      y: atom.y - shiftY,
-      z: atom.z - shiftZ
-    }));
-    
-    setAtomsA(shiftedAtoms);
-  }, [originalAtomsAOnLoad]);
+    try {
+      // Python API経由でグローバルシフト処理を実行
+      const shiftedAtoms = await applyGlobalShiftMutation.mutateAsync({
+        atoms: originalAtomsAOnLoad,
+        shiftX,
+        shiftY,
+        shiftZ,
+      });
+      
+      setAtomsA(shiftedAtoms);
+    } catch (error) {
+      console.error('Global shift operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      const shiftedAtoms = originalAtomsAOnLoad.map(atom => ({
+        ...atom,
+        x: atom.x - shiftX,
+        y: atom.y - shiftY,
+        z: atom.z - shiftZ
+      }));
+      
+      setAtomsA(shiftedAtoms);
+    }
+  }, [originalAtomsAOnLoad, applyGlobalShiftMutation]);
 
-  const handleRevertGlobalShiftA = useCallback(() => {
+  // フェーズ1: Python移行版のシフト復元処理
+  const revertShiftMutation = api.calculations.revertShift.useMutation();
+  
+  const handleRevertGlobalShiftA = useCallback(async () => {
     if (originalAtomsAOnLoad.length === 0) {
       setAtomsA([]);
       return;
     }
-    setAtomsA([...originalAtomsAOnLoad]);
-  }, [originalAtomsAOnLoad]);
+    
+    try {
+      // Python API経由でシフト復元処理を実行
+      const revertedAtoms = await revertShiftMutation.mutateAsync({
+        originalAtoms: originalAtomsAOnLoad,
+      });
+      
+      setAtomsA(revertedAtoms);
+    } catch (error) {
+      console.error('Revert operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      setAtomsA([...originalAtomsAOnLoad]);
+    }
+  }, [originalAtomsAOnLoad, revertShiftMutation]);
 
   // Callback functions for Table B
   const handlePasteB = useCallback(async () => {
@@ -185,43 +235,84 @@ export function AtomicCoordinateEditor() {
     });
   }, [atomsB]);
 
-  const handleShiftB = useCallback((dx: number, dy: number, dz: number) => {
-    const newAtoms = [...atomsB];
-    for (const rowIndex of selectedRowsB) {
-      const atom = newAtoms[rowIndex];
-      if (atom) {
-        atom.x += dx;
-        atom.y += dy;
-        atom.z += dz;
+  const handleShiftB = useCallback(async (dx: number, dy: number, dz: number) => {
+    try {
+      // Python API経由で座標シフト処理を実行
+      const shiftedAtoms = await shiftAtomsMutation.mutateAsync({
+        atoms: atomsB,
+        selectedIndices: selectedRowsB,
+        dx,
+        dy,
+        dz,
+      });
+      
+      setAtomsB(shiftedAtoms);
+    } catch (error) {
+      console.error('Shift operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      const newAtoms = [...atomsB];
+      for (const rowIndex of selectedRowsB) {
+        const atom = newAtoms[rowIndex];
+        if (atom) {
+          atom.x += dx;
+          atom.y += dy;
+          atom.z += dz;
+        }
       }
+      setAtomsB(newAtoms);
     }
-    setAtomsB(newAtoms);
-  }, [atomsB, selectedRowsB]);
+  }, [atomsB, selectedRowsB, shiftAtomsMutation]);
 
   const handleCommitCurrentStateB = useCallback(() => {
     setOriginalAtomsBOnLoad([...atomsB]);
   }, [atomsB]);
 
-  const handleApplyGlobalShiftB = useCallback((shiftX: number, shiftY: number, shiftZ: number) => {
+  const handleApplyGlobalShiftB = useCallback(async (shiftX: number, shiftY: number, shiftZ: number) => {
     if (originalAtomsBOnLoad.length === 0) return;
     
-    const shiftedAtoms = originalAtomsBOnLoad.map(atom => ({
-      ...atom,
-      x: atom.x - shiftX,
-      y: atom.y - shiftY,
-      z: atom.z - shiftZ
-    }));
-    
-    setAtomsB(shiftedAtoms);
-  }, [originalAtomsBOnLoad]);
+    try {
+      // Python API経由でグローバルシフト処理を実行
+      const shiftedAtoms = await applyGlobalShiftMutation.mutateAsync({
+        atoms: originalAtomsBOnLoad,
+        shiftX,
+        shiftY,
+        shiftZ,
+      });
+      
+      setAtomsB(shiftedAtoms);
+    } catch (error) {
+      console.error('Global shift operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      const shiftedAtoms = originalAtomsBOnLoad.map(atom => ({
+        ...atom,
+        x: atom.x - shiftX,
+        y: atom.y - shiftY,
+        z: atom.z - shiftZ
+      }));
+      
+      setAtomsB(shiftedAtoms);
+    }
+  }, [originalAtomsBOnLoad, applyGlobalShiftMutation]);
 
-  const handleRevertGlobalShiftB = useCallback(() => {
+  const handleRevertGlobalShiftB = useCallback(async () => {
     if (originalAtomsBOnLoad.length === 0) {
       setAtomsB([]);
       return;
     }
-    setAtomsB([...originalAtomsBOnLoad]);
-  }, [originalAtomsBOnLoad]);
+    
+    try {
+      // Python API経由でシフト復元処理を実行
+      const revertedAtoms = await revertShiftMutation.mutateAsync({
+        originalAtoms: originalAtomsBOnLoad,
+      });
+      
+      setAtomsB(revertedAtoms);
+    } catch (error) {
+      console.error('Revert operation failed:', error);
+      // エラー時は元のTypeScript実装にフォールバック
+      setAtomsB([...originalAtomsBOnLoad]);
+    }
+  }, [originalAtomsBOnLoad, revertShiftMutation]);
 
   // Refresh 3D viewer
   const refresh3DViewer = useCallback((retryCount = 0) => {
@@ -311,8 +402,8 @@ export function AtomicCoordinateEditor() {
     }
   }, []);
 
-  // Handle shift dialog
-  const handleShiftDialog = useCallback((table: 'A' | 'B') => {
+  // Handle shift dialog (Python移行版対応)
+  const handleShiftDialog = useCallback(async (table: 'A' | 'B') => {
     const input = prompt('dx dy dz (Å) で入力 (スペースまたはカンマ区切り):');
     if (!input) return;
     
@@ -329,17 +420,23 @@ export function AtomicCoordinateEditor() {
       }
       
       if (table === 'A') {
-        handleShiftA(dx, dy, dz);
+        await handleShiftA(dx, dy, dz);
       } else {
-        handleShiftB(dx, dy, dz);
+        await handleShiftB(dx, dy, dz);
       }
     } catch (error) {
       alert('3つの数値を正しく入力してください。');
     }
   }, [handleShiftA, handleShiftB]);
 
-  // Handle align copy
-  const handleAlignCopy = useCallback(() => {
+  // tRPC mutation for alignment
+  const alignStructuresMutation = api.calculations.alignStructures.useMutation();
+
+  // State for alignment progress
+  const [alignmentInProgress, setAlignmentInProgress] = useState(false);
+
+  // Handle align copy (async version with tRPC)
+  const handleAlignCopy = useCallback(async () => {
     if (selectedRowsA.length === 0) {
       alert('Table A で行を選択してください.');
       return;
@@ -361,40 +458,79 @@ export function AtomicCoordinateEditor() {
       return;
     }
 
-    const refAtomA = atomsA[refAIdxForDelta];
-    const refAtomB = atomsB[refBIdx];
-    
-    if (!refAtomA || !refAtomB) {
-      alert('参照する原子が見つかりません。');
-      return;
-    }
-    
-    const dx = refAtomB.x - refAtomA.x;
-    const dy = refAtomB.y - refAtomA.y;
-    const dz = refAtomB.z - refAtomA.z;
+    setAlignmentInProgress(true);
 
-    const newAtomsB = [...atomsB];
-    for (const rAIdx of selectedRowsA) {
-      if (rAIdx < atomsA.length) {
-        const atomFromA = atomsA[rAIdx];
-        if (!atomFromA) continue;
-        
-        const targetIdx = rAIdx;
-        if (targetIdx < newAtomsB.length) {
-          newAtomsB[targetIdx] = {
-            symbol: atomFromA.symbol,
-            x: atomFromA.x + dx,
-            y: atomFromA.y + dy,
-            z: atomFromA.z + dz,
-            f1: atomFromA.f1,
-            f2: atomFromA.f2,
-            f3: atomFromA.f3
-          };
-        }
+    try {
+      // tRPC alignStructures を使用した構造アライメント
+      const result = await alignStructuresMutation.mutateAsync({
+        referenceAtoms: atomsA,
+        targetAtoms: atomsB,
+        referenceIndices: selectedRowsA,
+        targetIndices: selectedRowsB,
+        alignmentMethod: "translation" as const,
+        options: {}
+      });
+
+      // 結果をTable Bに設定
+      setAtomsB(result.alignedAtoms);
+
+      // 成功メッセージ表示
+      if (result.alignmentInfo.success) {
+        const message = `アライメント完了: ${result.alignmentInfo.method}方式`;
+        alert(message);
+      } else {
+        alert(`アライメントに問題があります: ${result.alignmentInfo.message}`);
       }
+
+    } catch (error) {
+      console.error('Alignment error:', error);
+      
+      // エラー時のフォールバック処理（元のロジック）
+      alert('Python APIエラーが発生しました。フォールバック処理を実行します。');
+      
+      try {
+        const refAtomA = atomsA[refAIdxForDelta];
+        const refAtomB = atomsB[refBIdx];
+        
+        if (!refAtomA || !refAtomB) {
+          throw new Error('参照する原子が見つかりません。');
+        }
+        
+        const dx = refAtomB.x - refAtomA.x;
+        const dy = refAtomB.y - refAtomA.y;
+        const dz = refAtomB.z - refAtomA.z;
+
+        const newAtomsB = [...atomsB];
+        for (const rAIdx of selectedRowsA) {
+          if (rAIdx < atomsA.length) {
+            const atomFromA = atomsA[rAIdx];
+            if (!atomFromA) continue;
+            
+            const targetIdx = rAIdx;
+            if (targetIdx < newAtomsB.length) {
+              newAtomsB[targetIdx] = {
+                symbol: atomFromA.symbol,
+                x: atomFromA.x + dx,
+                y: atomFromA.y + dy,
+                z: atomFromA.z + dz,
+                f1: atomFromA.f1,
+                f2: atomFromA.f2,
+                f3: atomFromA.f3
+              };
+            }
+          }
+        }
+        setAtomsB(newAtomsB);
+        alert('フォールバック処理でアライメントが完了しました。');
+        
+      } catch (fallbackError) {
+        console.error('Fallback alignment error:', fallbackError);
+        alert('アライメント処理が失敗しました。' + (fallbackError instanceof Error ? fallbackError.message : '不明なエラー'));
+      }
+    } finally {
+      setAlignmentInProgress(false);
     }
-    setAtomsB(newAtomsB);
-  }, [selectedRowsA, selectedRowsB, atomsA, atomsB]);
+  }, [selectedRowsA, selectedRowsB, atomsA, atomsB, alignStructuresMutation]);
 
   // Export to HTML
   const handleExportHTML = useCallback(() => {
@@ -551,6 +687,14 @@ export function AtomicCoordinateEditor() {
           <option value="black">Black</option>
         </select>
       </div>
+
+      {/* Enhanced Python Controls */}
+      <EnhancedControls
+        atomsA={atomsA}
+        atomsB={atomsB}
+        onAtomsAChange={setAtomsA}
+        onAtomsBChange={setAtomsB}
+      />
 
       {/* Main Layout */}
       <div className="grid grid-cols-12 gap-4">
@@ -782,9 +926,14 @@ export function AtomicCoordinateEditor() {
             
             <button 
               onClick={handleAlignCopy}
-              className="w-full px-2 py-1 text-xs bg-cyan-500 text-white rounded hover:bg-cyan-600"
+              disabled={alignmentInProgress}
+              className={`w-full px-2 py-1 text-xs rounded transition-colors ${
+                alignmentInProgress 
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
+                  : 'bg-cyan-500 text-white hover:bg-cyan-600'
+              }`}
             >
-              Align → B
+              {alignmentInProgress ? 'Aligning...' : 'Align → B'}
             </button>
           </div>
         </div>
