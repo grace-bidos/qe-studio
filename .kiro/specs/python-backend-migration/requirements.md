@@ -1,79 +1,199 @@
-# Requirements Document
+# 要件定義書
 
-## Introduction
+## 概要
 
-This feature involves migrating the current T3 stack implementation from tRPC to a hybrid architecture where FastAPI handles Python-based scientific computing operations while maintaining Next.js for the frontend. The goal is to leverage Python's superior ecosystem for scientific computing (AiiDA, ASE, pymatgen) while using Supabase for authentication and other BaaS features. This migration will be implemented using the Strangler Fig pattern to gradually replace tRPC endpoints with REST APIs.
+この機能は、現在のT3スタック（Next.js + tRPC）をベースとしたハイブリッドアーキテクチャに拡張することを含みます。Next.jsがメインのバックエンドとフロントエンドを担当し、FastAPIは科学計算処理専用のマイクロサービスとして機能します。目標は、既存のNext.js + Supabase構成を維持しながら、科学計算（AiiDA、ASE、pymatgen）においてPythonの優れたエコシステムを活用することです。FastAPIは特定の科学計算処理のみを担当し、Next.jsから呼び出される形で統合されます。
 
-## Requirements
+## 要件
 
-### Requirement 1
+### 要件1
 
-**User Story:** As a developer, I want to migrate from tRPC to FastAPI for scientific computing operations, so that I can leverage Python's rich ecosystem for molecular and materials science.
+**ユーザーストーリー:** 開発者として、分子・材料科学におけるPythonの豊富なエコシステムを活用するために、科学計算処理専用のFastAPIマイクロサービスを追加したい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN the migration is complete THEN the system SHALL maintain all existing functionality
-2. WHEN a scientific computation is requested THEN the system SHALL use FastAPI endpoints instead of tRPC
-3. WHEN authentication is required THEN the system SHALL use Supabase instead of NextAuth
-4. IF a computation involves molecular data THEN the system SHALL utilize ASE or pymatgen libraries
-5. WHEN the migration is in progress THEN both tRPC and FastAPI endpoints SHALL coexist during the transition
+1. 統合が完了した時、システムは既存のNext.js + tRPCの機能を維持しなければならない
+2. 科学計算が要求された時、Next.jsはFastAPIマイクロサービスを呼び出さなければならない
+3. 認証が必要な時、システムはSupabase認証を使用しなければならない
+4. 計算が分子データを含む場合、FastAPIサービスはASEまたはpymatgenライブラリを利用しなければならない
+5. データの永続化が必要な時、Next.jsが既存のPrisma + Supabase構成を使用しなければならない
 
-### Requirement 2
+### 要件2
 
-**User Story:** As a scientist, I want to access advanced molecular analysis features, so that I can perform sophisticated calculations using established Python libraries.
+**ユーザーストーリー:** 科学者として、Quantum Espressoファイルの変換と処理を、ASE・Pymatgenを使用してシンプルかつ強力に実装したい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN I perform molecular structure analysis THEN the system SHALL use ASE for atomic structure manipulation
-2. WHEN I need materials property calculations THEN the system SHALL use pymatgen for advanced analysis
-3. WHEN I work with quantum chemistry data THEN the system SHALL support integration with AiiDA workflows
-4. IF I upload molecular data THEN the system SHALL validate and process it using Python scientific libraries
-5. WHEN calculations are performed THEN the system SHALL return results in formats compatible with the frontend
+1. Quantum Espresso入力ファイルが処理される時、システムはASEを使用してパースと変換を行わなければならない
+2. Quantum Espresso出力ファイルが解析される時、システムはASEまたはpymatgenを使用して結果を抽出しなければならない
+3. 分子構造変換が必要な時、システムはASEの強力な変換機能を活用しなければならない
+4. 材料特性計算が実行される時、システムはpymatgenの解析機能を使用しなければならない
+5. ファイル形式変換が要求された時、システムはASE/pymatgenの標準化された方法で処理しなければならない
 
-### Requirement 3
+### 要件3
 
-**User Story:** As a system administrator, I want authentication and user management handled by Supabase, so that I can leverage BaaS capabilities and reduce maintenance overhead.
+**ユーザーストーリー:** システム管理者として、BaaS機能を活用し、メンテナンスオーバーヘッドを削減するために、認証とユーザー管理をSupabaseで処理したい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN users authenticate THEN the system SHALL use Supabase Auth instead of NextAuth
-2. WHEN user data is stored THEN the system SHALL use Supabase database
-3. WHEN user permissions are checked THEN the system SHALL use Supabase RLS policies
-4. IF user approval is required THEN the system SHALL maintain the existing approval workflow in Supabase
-5. WHEN sessions are managed THEN the system SHALL use Supabase session management
+1. ユーザーが認証する時、システムはNextAuthの代わりにSupabase Authを使用しなければならない
+2. ユーザーデータが保存される時、システムはSupabaseデータベースを使用しなければならない
+3. ユーザー権限がチェックされる時、システムはSupabase RLSポリシーを使用しなければならない
+4. ユーザー承認が必要な場合、システムはSupabaseで既存の承認ワークフローを維持しなければならない
+5. セッションが管理される時、システムはSupabaseセッション管理を使用しなければならない
 
-### Requirement 4
+### 要件4
 
-**User Story:** As a developer, I want to implement the Strangler Fig pattern for migration, so that I can gradually replace tRPC endpoints without breaking existing functionality.
+**ユーザーストーリー:** 開発者として、既存のNext.js + tRPC構成を維持しながら、科学計算機能を段階的に追加するために、マイクロサービス統合パターンを実装したい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN migration begins THEN the system SHALL create a new branch for the migration work
-2. WHEN endpoints are migrated THEN both old and new endpoints SHALL function simultaneously
-3. WHEN a tRPC endpoint is replaced THEN the FastAPI equivalent SHALL provide identical functionality
-4. IF an error occurs in the new endpoint THEN the system SHALL fallback to the old tRPC endpoint
-5. WHEN migration is complete THEN all tRPC endpoints SHALL be safely removed
+1. 統合が開始される時、システムは既存のNext.js構成を変更せずに新機能を追加しなければならない
+2. 科学計算機能が追加される時、既存のtRPCエンドポイントは影響を受けてはならない
+3. FastAPIサービスが呼び出される時、Next.jsのtRPCエンドポイント経由でアクセスしなければならない
+4. FastAPIサービスでエラーが発生した場合、Next.jsは適切なエラーハンドリングを提供しなければならない
+5. 新機能が完成した時、既存機能との統合が完全に動作しなければならない
 
-### Requirement 5
+### 要件5
 
-**User Story:** As a developer, I want clear API contracts between frontend and backend, so that TypeScript types can be generated from FastAPI schemas.
+**ユーザーストーリー:** 開発者として、FastAPIスキーマからTypeScript型を生成できるように、フロントエンドとバックエンド間の明確なAPIコントラクトが欲しい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN FastAPI endpoints are created THEN they SHALL include comprehensive Pydantic models
-2. WHEN API schemas are defined THEN they SHALL be exportable to TypeScript types
-3. WHEN data flows between frontend and backend THEN it SHALL maintain type safety
-4. IF API changes are made THEN TypeScript types SHALL be automatically updated
-5. WHEN errors occur THEN they SHALL be properly typed and handled on the frontend
+1. FastAPIエンドポイントが作成される時、それらは包括的なPydanticモデルを含まなければならない
+2. APIスキーマが定義される時、それらはTypeScript型にエクスポート可能でなければならない
+3. データがフロントエンドとバックエンド間を流れる時、型安全性を維持しなければならない
+4. API変更が行われた場合、TypeScript型は自動的に更新されなければならない
+5. エラーが発生した時、それらは適切に型付けされ、フロントエンドで処理されなければならない
 
-### Requirement 6
+### 要件6
 
-**User Story:** As a scientist, I want seamless integration with existing molecular visualization components, so that Python-computed data displays correctly in the frontend.
+**ユーザーストーリー:** 科学者として、フロントエンドが表示とインタラクションのみを担当し、データ処理による副作用を持たないように、責任を明確に分離したい。
 
-#### Acceptance Criteria
+#### 受入基準
 
-1. WHEN molecular data is computed by Python THEN it SHALL be compatible with existing NGL/Molstar viewers
-2. WHEN coordinate transformations are performed THEN they SHALL maintain visualization accuracy
-3. WHEN atomic properties are calculated THEN they SHALL be displayable in the atom table component
-4. IF distance calculations are performed THEN they SHALL integrate with the distance table component
-5. WHEN global transformations are applied THEN they SHALL work correctly with the coordinate editor
+1. フロントエンドが実装される時、UI表示、分子ビューワー、ユーザーインタラクションのみを担当しなければならない
+2. Quantum Espressoファイル（in/out）が処理される時、フロントエンドは元データに対して副作用を持ってはならない
+3. データ変換が必要な時、すべての処理はバックエンド（FastAPI）で実行されなければならない
+4. 分子データが表示される時、フロントエンドは計算済みの結果のみを受け取って表示しなければならない
+5. ユーザーが編集操作を行う時、フロントエンドは変更要求のみを送信し、実際の処理はバックエンドが担当しなければならない
+
+### 要件7
+
+**ユーザーストーリー:** 開発者として、データ永続化を統一管理し、FastAPIをステートレスなマイクロサービスとして維持するために、Prismaを継続使用したい。
+
+#### 受入基準
+
+1. データベーススキーマが定義される時、システムは既存のPrismaスキーマを拡張しなければならない
+2. 科学計算結果が保存される時、Next.jsがPrismaを使用してSupabaseに保存しなければならない
+3. FastAPIが実行される時、データベース操作を行わず、計算結果のみを返さなければならない
+4. 分子構造データが管理される時、PrismaモデルでQuantum Espressoファイル情報を定義しなければならない
+5. 型安全性が必要な時、PrismaのTypeScript型生成機能を活用しなければならない
+
+### 要件8
+
+**ユーザーストーリー:** 開発者として、Next.jsをメインバックエンドとして維持し、FastAPIを科学計算専用マイクロサービスとして統合したい。
+
+#### 受入基準
+
+1. アーキテクチャが設計される時、Next.jsがメインのAPIレイヤーとして機能しなければならない
+2. 科学計算が必要な時、Next.js tRPCエンドポイントがFastAPIサービスを内部的に呼び出さなければならない
+3. データ永続化が必要な時、Next.jsが既存のPrisma + Supabaseを使用しなければならない
+4. FastAPIサービスが応答する時、計算結果のみを返し、データベース操作はNext.jsが担当しなければならない
+5. フロントエンドからアクセスする時、既存のtRPCクライアントを通じて透過的に科学計算機能を利用できなければならない
+
+### 要件9
+
+**ユーザーストーリー:** 開発者として、将来のAiiDAワークフロー追跡機能を考慮し、部分的なREST導入による柔軟なアーキテクチャを構築したい。
+
+#### 受入基準
+
+1. アーキテクチャが設計される時、科学計算処理のみRESTful APIとして実装しなければならない
+2. 既存機能が維持される時、tRPCベースのエンドポイントはそのまま保持しなければならない
+3. AiiDAワークフローが統合される時、FastAPI内部でPython APIとして実装しなければならない
+4. ワークフロー追跡が必要な時、RESTエンドポイント経由でアクセス可能でなければならない
+5. システム全体が拡張される時、必要な部分のみを段階的にRESTに移行できなければならない
+
+### 要件10
+
+**ユーザーストーリー:** 開発者として、将来の科学計算機能拡張に対応できる柔軟で拡張可能なアーキテクチャを設計したい。
+
+#### 受入基準
+
+1. FastAPIサービスが設計される時、プラグイン機能やモジュール化された構造を採用しなければならない
+2. データ処理パイプラインが実装される時、新しい計算ライブラリを容易に追加できる抽象化レイヤーを提供しなければならない
+3. APIエンドポイントが設計される時、バージョニング戦略を含み、後方互換性を保ちながら拡張できなければならない
+4. データモデルが定義される時、新しいファイル形式や計算結果タイプを追加できる柔軟なスキーマ設計を採用しなければならない
+5. 設定管理が実装される時、環境変数や設定ファイルを通じて新機能を動的に有効化できなければならない
+
+### 要件11
+
+**ユーザーストーリー:** 開発者として、外部システムとの統合を容易にする疎結合なアーキテクチャを設計したい。
+
+#### 受入基準
+
+1. 外部サービス連携が必要な時、アダプターパターンを使用して依存関係を抽象化しなければならない
+2. 計算処理が実装される時、ワーカープロセスとして分離し、スケーラビリティを確保しなければならない
+3. データ交換が実行される時、標準的なメッセージキューやイベント駆動アーキテクチャを採用しなければならない
+4. 設定管理が実装される時、環境ごとの設定を外部化し、デプロイメント時の柔軟性を確保しなければならない
+5. ログ・監視が実装される時、構造化ログと標準的な監視インターフェースを提供しなければならない
+
+### 要件12
+
+**ユーザーストーリー:** 開発者として、パフォーマンスとスケーラビリティを考慮した拡張可能な処理基盤を構築したい。
+
+#### 受入基準
+
+1. 処理アーキテクチャが設計される時、同期・非同期処理を適切に分離しなければならない
+2. リソース管理が実装される時、計算リソースの動的割り当てと監視機能を提供しなければならない
+3. データ処理が実行される時、ストリーミング処理とバッチ処理の両方に対応できる設計を採用しなければならない
+4. エラーハンドリングが実装される時、障害の分離と自動復旧機能を提供しなければならない
+5. キャッシュ戦略が実装される時、計算結果の効率的な再利用機能を提供しなければならない
+
+### 要件13
+
+**ユーザーストーリー:** 開発者として、Next.jsとFastAPI間の安全で効率的な通信を実現したい。
+
+#### 受入基準
+
+1. 処理方式が実装される時、システムは同期処理を採用し、シンプルな実装を優先しなければならない
+2. サービス間認証が実装される時、SupabaseのJWT Bearerトークンを使用してFastAPIへの認証を行わなければならない
+3. FastAPIが認証を検証する時、Supabase JWTの署名検証とユーザー情報の抽出を行わなければならない
+4. ファイルストレージが実装される時、Supabase Storageを使用してすべてのファイル管理を統一しなければならない
+5. ファイルアクセス制御が実装される時、Supabase StorageのRLSポリシーを活用してユーザーごとのアクセス制御を行わなければならない
+
+### 要件14
+
+**ユーザーストーリー:** 開発者として、効率的で安全なファイル処理ワークフローを実現したい。
+
+#### 受入基準
+
+1. ファイルアップロードが実行される時、Next.jsがSupabase Storageに直接アップロードしなければならない
+2. ファイル処理が実行される時、Next.jsがSupabase Storageの署名付きURLを生成してFastAPIに渡さなければならない
+3. FastAPIが処理を実行する時、署名付きURLを使用してファイルをダウンロードし、ASE/pymatgen処理を行わなければならない
+4. 処理結果が保存される時、FastAPIが結果ファイルをSupabase Storageに直接アップロードし、ファイルIDまたはURLのみをNext.jsに返さなければならない
+5. ファイルメタデータが管理される時、Next.jsがPrismaを使用してSupabase Storageのファイル情報を追跡しなければならない
+
+### 要件15
+
+**ユーザーストーリー:** 開発者として、信頼性の高いエラーハンドリングとパフォーマンス制限を実装したい。
+
+#### 受入基準
+
+1. FastAPI通信が実行される時、30秒のタイムアウトを設定しなければならない
+2. FastAPIでエラーが発生した場合、Next.jsは自動的にリトライを実行しなければならない
+3. ファイルサイズが制限される時、1MBを上限として設定しなければならない
+4. 計算処理時間が制限される時、30秒を上限として設定しなければならない
+5. エラー情報が記録される時、適切なログレベルでエラー詳細を保存しなければならない
+
+### 要件16
+
+**ユーザーストーリー:** 開発者として、本番環境に適したデプロイメント戦略を実装したい。
+
+#### 受入基準
+
+1. Next.jsアプリケーションがデプロイされる時、Vercelプラットフォームを使用しなければならない
+2. FastAPIサービスがデプロイされる時、DockerコンテナとしてRenderプラットフォームにホストしなければならない
+3. 開発環境が構築される時、ローカルでNext.jsとFastAPI（Docker）を同時実行できなければならない
+4. 環境変数が管理される時、開発・本番環境で適切に分離されなければならない
+5. サービス間通信が設定される時、環境に応じたエンドポイントURLを動的に設定しなければならない
