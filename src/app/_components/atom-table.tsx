@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
   createColumnHelper,
   flexRender,
-  type Table,
 } from '@tanstack/react-table';
-import { AtomUtils } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
 import {
   Table as ShadcnTable,
@@ -20,7 +18,7 @@ import {
 } from '~/components/ui/table';
 
 interface AtomTableProps {
-  name: string;
+  name?: string;
   atoms: Atom[];
   onAtomsChange: (atoms: Atom[]) => void;
   selectedRows: number[];
@@ -36,20 +34,56 @@ interface AtomTableProps {
 const columnHelper = createColumnHelper<Atom>();
 
 export function AtomTable({ 
-  name, 
   atoms, 
   onAtomsChange, 
   selectedRows, 
   onSelectedRowsChange,
-  onPasteRequest,
-  onCopyRequest,
-  onShiftRequest,
-  onCommitCurrentState,
-  onApplyGlobalShift,
-  onRevertGlobalShift
 }: AtomTableProps) {
   const [editingCell, setEditingCell] = useState<{ row: number; column: string } | null>(null);
   const [editValue, setEditValue] = useState('');
+  const [lastClickedRow, setLastClickedRow] = useState<number | null>(null);
+
+  const startEdit = useCallback((row: number, column: string, value: string) => {
+    setEditingCell({ row, column });
+    setEditValue(value);
+  }, []);
+
+  const handleCellEdit = useCallback((rowIndex: number, columnId: string, value: string) => {
+    const newAtoms = [...atoms];
+    const atom = newAtoms[rowIndex];
+    if (!atom) return;
+
+    try {
+      switch (columnId) {
+        case 'symbol':
+          atom.symbol = value;
+          break;
+        case 'x':
+          atom.x = parseFloat(value);
+          break;
+        case 'y':
+          atom.y = parseFloat(value);
+          break;
+        case 'z':
+          atom.z = parseFloat(value);
+          break;
+        case 'f1':
+          atom.f1 = value;
+          break;
+        case 'f2':
+          atom.f2 = value;
+          break;
+        case 'f3':
+          atom.f3 = value;
+          break;
+      }
+      onAtomsChange(newAtoms);
+    } catch (error) {
+      console.error('Error updating atom:', error);
+    }
+    
+    setEditingCell(null);
+  }, [atoms, onAtomsChange]);
 
   const columns = useMemo(() => [
     columnHelper.accessor('symbol', {
@@ -248,7 +282,7 @@ export function AtomTable({
         );
       },
     }),
-  ], [editingCell, editValue]);
+  ], [editingCell, editValue, handleCellEdit, startEdit]);
 
   const table = useReactTable({
     data: atoms,
@@ -256,105 +290,96 @@ export function AtomTable({
     getCoreRowModel: getCoreRowModel(),
   });
 
-  const startEdit = useCallback((row: number, column: string, value: string) => {
-    setEditingCell({ row, column });
-    setEditValue(value);
-  }, []);
-
-  const handleCellEdit = useCallback((rowIndex: number, columnId: string, value: string) => {
-    const newAtoms = [...atoms];
-    const atom = newAtoms[rowIndex];
-    if (!atom) return;
-
-    try {
-      switch (columnId) {
-        case 'symbol':
-          atom.symbol = value;
-          break;
-        case 'x':
-          atom.x = parseFloat(value);
-          break;
-        case 'y':
-          atom.y = parseFloat(value);
-          break;
-        case 'z':
-          atom.z = parseFloat(value);
-          break;
-        case 'f1':
-          atom.f1 = value;
-          break;
-        case 'f2':
-          atom.f2 = value;
-          break;
-        case 'f3':
-          atom.f3 = value;
-          break;
+  const handleRowClick = useCallback((rowIndex: number, ctrlKey: boolean, shiftKey: boolean) => {
+    if (shiftKey && lastClickedRow !== null) {
+      // Shift+クリック: 範囲選択
+      const start = Math.min(lastClickedRow, rowIndex);
+      const end = Math.max(lastClickedRow, rowIndex);
+      const rangeSelection = [];
+      for (let i = start; i <= end; i++) {
+        rangeSelection.push(i);
       }
-      onAtomsChange(newAtoms);
-    } catch (error) {
-      console.error('Error updating atom:', error);
-    }
-    
-    setEditingCell(null);
-  }, [atoms, onAtomsChange]);
-
-  const handleRowClick = useCallback((rowIndex: number, ctrlKey: boolean) => {
-    if (ctrlKey) {
+      onSelectedRowsChange(rangeSelection);
+    } else if (ctrlKey) {
+      // Ctrl/Cmd+クリック: トグル選択
       const newSelected = selectedRows.includes(rowIndex)
         ? selectedRows.filter(r => r !== rowIndex)
         : [...selectedRows, rowIndex];
       onSelectedRowsChange(newSelected);
+      setLastClickedRow(rowIndex);
     } else {
+      // 通常クリック: 単一選択
       onSelectedRowsChange([rowIndex]);
+      setLastClickedRow(rowIndex);
     }
-  }, [selectedRows, onSelectedRowsChange]);
+  }, [selectedRows, onSelectedRowsChange, lastClickedRow]);
 
 
 
   return (
     <div className="w-full">
-      <ShadcnTable>
-        <TableHeader>
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <TableHead 
-                  key={header.id}
-                  style={{ minWidth: header.column.columnDef.minSize }}
-                >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map(row => (
-            <TableRow 
-              key={row.id}
-              className={`
-                cursor-pointer
-                ${selectedRows.includes(row.index) ? 'bg-blue-100' : ''}
-              `}
-              onClick={(e) => handleRowClick(row.index, e.ctrlKey || e.metaKey)}
-            >
-              {row.getVisibleCells().map(cell => (
-                <TableCell 
-                  key={cell.id}
-                  style={{ minWidth: cell.column.columnDef.minSize }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </ShadcnTable>
+      {/* 選択状況表示 */}
+      <div className="mb-2 flex items-center justify-between">
+        <div className="text-xs text-gray-600">
+          {selectedRows.length > 0 && (
+            <span>
+              {selectedRows.length} / {atoms.length} 行選択中
+            </span>
+          )}
+        </div>
+        <div className="text-xs text-gray-500">
+          Ctrl+クリック: 複数選択 | Shift+クリック: 範囲選択
+        </div>
+      </div>
+      
+      <div className="relative h-[400px] overflow-y-auto border rounded-lg bg-white">
+        <ShadcnTable>
+          <TableHeader className="sticky top-0 z-10 bg-gray-50">
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <TableHead 
+                    key={header.id}
+                    style={{ minWidth: header.column.columnDef.minSize }}
+                    className="px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50"
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map(row => (
+              <TableRow 
+                key={row.id}
+                className={`
+                  cursor-pointer transition-colors
+                  ${selectedRows.includes(row.index) 
+                    ? 'bg-blue-100 hover:bg-blue-150 border-l-4 border-l-blue-500' 
+                    : 'hover:bg-gray-50'
+                  }
+                `}
+                onClick={(e) => handleRowClick(row.index, e.ctrlKey || e.metaKey, e.shiftKey)}
+              >
+                {row.getVisibleCells().map(cell => (
+                  <TableCell 
+                    key={cell.id}
+                    style={{ minWidth: cell.column.columnDef.minSize }}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </ShadcnTable>
+      </div>
     </div>
   );
 }
