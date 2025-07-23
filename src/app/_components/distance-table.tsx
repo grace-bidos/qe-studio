@@ -148,41 +148,49 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
 
   return (
     <div className="w-full">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <TableHead 
-                  key={header.id}
-                  style={{ minWidth: header.column.columnDef.minSize }}
-                >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map(row => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map(cell => (
-                <TableCell 
-                  key={cell.id}
-                  style={{ minWidth: cell.column.columnDef.minSize }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      {/* データ件数表示 */}
+      <div className="mb-2 text-xs text-gray-600">
+        {data.length} 件の距離データ
+      </div>
+      
+      <div className="relative h-[400px] overflow-y-auto border rounded-lg bg-white">
+        <Table>
+          <TableHeader className="sticky top-0 z-10 bg-gray-50">
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <TableHead 
+                    key={header.id}
+                    style={{ minWidth: header.column.columnDef.minSize }}
+                    className="px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50"
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map(row => (
+              <TableRow key={row.id} className="hover:bg-gray-50">
+                {row.getVisibleCells().map(cell => (
+                  <TableCell 
+                    key={cell.id}
+                    style={{ minWidth: cell.column.columnDef.minSize }}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       
       <div className="mt-2">
         <button
