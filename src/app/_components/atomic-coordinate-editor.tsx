@@ -939,17 +939,17 @@ export function AtomicCoordinateEditor() {
         </div>
 
         {/* Distance Table Column */}
-        <div className="col-span-2 space-y-2">
+        <div className="col-span-3 space-y-2">
           <h2 className="font-semibold text-lg">Table C: Distances A-B</h2>
           <DistanceTable atomsA={atomsA} atomsB={atomsB} />
         </div>
 
         {/* 3D Viewer Column */}
-        <div className="col-span-4 space-y-2">
+        <div className="col-span-3 space-y-2">
           <h2 className="font-semibold text-lg">3D Viewer</h2>
           <div ref={nglViewerRef}>
             <NGLViewer 
-              width={500} 
+              width={400} 
               height={400} 
               backgroundColor={backgroundColor}
             />
