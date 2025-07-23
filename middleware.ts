@@ -3,14 +3,15 @@ import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === '/login'
+  const isAuthPage = request.nextUrl.pathname.startsWith('/auth/')
   const isApiRoute = request.nextUrl.pathname.startsWith('/api/')
   const isStaticAsset = request.nextUrl.pathname.startsWith('/_next/')
   
   const sessionToken = request.cookies.get('demo-session')
   const hasValidSession = sessionToken?.value === process.env.DEMO_SESSION_TOKEN
   
-  // ログインページ、APIルート、静的アセットは認証をスキップ
-  if (isLoginPage || isApiRoute || isStaticAsset) {
+  // ログインページ、認証関連ページ、APIルート、静的アセットは認証をスキップ
+  if (isLoginPage || isAuthPage || isApiRoute || isStaticAsset) {
     return NextResponse.next()
   }
   

@@ -105,6 +105,11 @@ export const authConfig = {
     async signIn({ user, account, profile }) {
       if (!user?.email) return false;
       
+      // Check if user email domain is allowed
+      if (!user.email.endsWith('@tokyo.kosen-ac.jp')) {
+        return "/auth/domain-blocked";
+      }
+      
       // Check if user exists and is approved
       const existingUser = await db.user.findUnique({
         where: { email: user.email },
