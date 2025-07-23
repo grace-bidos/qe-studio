@@ -6,16 +6,11 @@ import { cn } from "~/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div
-      data-slot="table-container"
-      className="border rounded-lg bg-white overflow-x-auto max-w-full"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full text-xs table-auto", className)}
-        {...props}
-      />
-    </div>
+    <table
+      data-slot="table"
+      className={cn("w-full text-xs table-auto", className)}
+      {...props}
+    />
   )
 }
 
