@@ -84,6 +84,13 @@ class AlignStructuresRequest(BaseModel):
     alignment_method: str = "translation"  # translation, rmsd, kabsch
     options: Dict[str, Any] = {}
 
+# スーパーセル作成用のリクエストモデル
+class SupercellRequest(BaseModel):
+    atoms: List[AtomData]
+    nx: int = 2  # x方向の倍率 (1-3)
+    ny: int = 2  # y方向の倍率 (1-3) 
+    nz: int = 1  # z方向の倍率 (1-3)
+
 @app.get("/")
 async def root():
     """ヘルスチェック"""
@@ -558,6 +565,111 @@ def _calculate_rmsd(P, Q):
     import numpy as np
     diff = P - Q
     return np.sqrt(np.mean(np.sum(diff**2, axis=1)))
+
+# スーパーセル作成エンドポイント
+@app.post("/create-supercell")
+async def create_supercell(request: SupercellRequest) -> List[AtomData]:
+    """
+    スーパーセル作成
+    単純な直交スーパーセル（nx × ny × nz）を作成
+    """
+    try:
+        # 入力検証
+        if not request.atoms:
+            raise HTTPException(status_code=400, detail="No atoms provided")
+        
+        if not (1 <= request.nx <= 3 and 1 <= request.ny <= 3 and 1 <= request.nz <= 3):
+            raise HTTPException(status_code=400, detail="Supercell dimensions must be between 1 and 3")
+        
+        if ASE_AVAILABLE:
+            # ASEを使用した高精度スーパーセル作成
+            try:
+                # ASE Atomsオブジェクト作成
+                symbols = [atom.symbol for atom in request.atoms]
+                positions = [[atom.x, atom.y, atom.z] for atom in request.atoms]
+                
+                # 簡単な格子定数を仮定（分子の場合）
+                # バウンディングボックスから格子定数を推定
+                if positions:
+                    import numpy as np
+                    pos_array = np.array(positions)
+                    min_coords = np.min(pos_array, axis=0)
+                    max_coords = np.max(pos_array, axis=0)
+                    # 分子のサイズに基づいて格子定数を設定（余裕を持たせる）
+                    cell_size = max_coords - min_coords + 5.0  # 5Å の余裕
+                    cell = np.diag(cell_size)
+                else:
+                    cell = np.eye(3) * 10.0  # デフォルト10Å
+                
+                ase_atoms = Atoms(symbols=symbols, positions=positions, cell=cell, pbc=True)
+                
+                # スーパーセル変換行列
+                from ase.build.supercells import make_supercell
+                transformation_matrix = [[request.nx, 0, 0], [0, request.ny, 0], [0, 0, request.nz]]
+                
+                # スーパーセル作成
+                supercell = make_supercell(ase_atoms, transformation_matrix)
+                
+                # AtomDataリストに変換
+                result_atoms = []
+                for i, atom in enumerate(supercell):
+                    result_atoms.append(AtomData(
+                        symbol=atom.symbol,
+                        x=float(atom.position[0]),
+                        y=float(atom.position[1]),
+                        z=float(atom.position[2]),
+                        f1="",
+                        f2="",
+                        f3=""
+                    ))
+                
+                return result_atoms
+                
+            except Exception as ase_error:
+                logging.warning(f"ASE supercell creation failed: {ase_error}, falling back to simple duplication")
+                # フォールバックに続く
+        
+        # フォールバック実装：単純な座標複製
+        result_atoms = []
+        
+        for iz in range(request.nz):
+            for iy in range(request.ny):
+                for ix in range(request.nx):
+                    for atom in request.atoms:
+                        # 格子ベクトルの推定（簡易版）
+                        # 分子のバウンディングボックスから格子サイズを推定
+                        if request.atoms:
+                            x_coords = [a.x for a in request.atoms]
+                            y_coords = [a.y for a in request.atoms]
+                            z_coords = [a.z for a in request.atoms]
+                            
+                            x_size = max(x_coords) - min(x_coords) + 2.0 if x_coords else 5.0
+                            y_size = max(y_coords) - min(y_coords) + 2.0 if y_coords else 5.0
+                            z_size = max(z_coords) - min(z_coords) + 2.0 if z_coords else 5.0
+                        else:
+                            x_size = y_size = z_size = 5.0
+                        
+                        # 新しい原子位置
+                        new_x = atom.x + ix * x_size
+                        new_y = atom.y + iy * y_size
+                        new_z = atom.z + iz * z_size
+                        
+                        result_atoms.append(AtomData(
+                            symbol=atom.symbol,
+                            x=new_x,
+                            y=new_y,
+                            z=new_z,
+                            f1=atom.f1,
+                            f2=atom.f2,
+                            f3=atom.f3
+                        ))
+        
+        return result_atoms
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Supercell creation failed: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn
