@@ -426,6 +426,47 @@ export const calculationsRouter = createTRPCRouter({
         );
       }
     }),
+
+  /**
+   * スーパーセル作成
+   * 単純な直交スーパーセル（nx × ny × nz）を作成
+   */
+  createSupercell: publicProcedure
+    .input(z.object({
+      atoms: z.array(AtomSchema),
+      nx: z.number().min(1).max(3).default(2),
+      ny: z.number().min(1).max(3).default(2), 
+      nz: z.number().min(1).max(3).default(1)
+    }))
+    .output(z.array(AtomSchema))
+    .mutation(async ({ input }) => {
+      try {
+        const response = await fetch(`${PYTHON_API_URL}/create-supercell`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            atoms: input.atoms,
+            nx: input.nx,
+            ny: input.ny,
+            nz: input.nz,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ detail: "Unknown error" }));
+          throw new Error(`Python API error: ${errorData.detail || response.statusText}`);
+        }
+
+        const result = await response.json() as Atom[];
+        return result;
+      } catch (error) {
+        // フォールバック: TypeScript実装
+        console.warn("Python API unavailable, using fallback:", error);
+        return fallbackCreateSupercell(input.atoms, input.nx, input.ny, input.nz);
+      }
+    }),
 });
 
 // フォールバック関数（既存TypeScriptロジック）
@@ -612,4 +653,41 @@ function fallbackAlignStructures(
   else {
     throw new Error(`Unknown alignment method: ${alignmentMethod}`);
   }
+}
+
+// スーパーセル作成のフォールバック関数
+function fallbackCreateSupercell(atoms: Atom[], nx: number, ny: number, nz: number): Atom[] {
+  if (!atoms.length) return [];
+  
+  // 分子のバウンディングボックスから格子サイズを推定
+  const xCoords = atoms.map(atom => atom.x);
+  const yCoords = atoms.map(atom => atom.y);
+  const zCoords = atoms.map(atom => atom.z);
+  
+  const xSize = Math.max(...xCoords) - Math.min(...xCoords) + 2.0;
+  const ySize = Math.max(...yCoords) - Math.min(...yCoords) + 2.0;
+  const zSize = Math.max(...zCoords) - Math.min(...zCoords) + 2.0;
+  
+  const resultAtoms: Atom[] = [];
+  
+  // 単純な座標複製
+  for (let iz = 0; iz < nz; iz++) {
+    for (let iy = 0; iy < ny; iy++) {
+      for (let ix = 0; ix < nx; ix++) {
+        for (const atom of atoms) {
+          resultAtoms.push({
+            symbol: atom.symbol,
+            x: atom.x + ix * xSize,
+            y: atom.y + iy * ySize,
+            z: atom.z + iz * zSize,
+            f1: atom.f1,
+            f2: atom.f2,
+            f3: atom.f3
+          });
+        }
+      }
+    }
+  }
+  
+  return resultAtoms;
 }
