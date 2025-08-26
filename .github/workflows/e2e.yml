@@ -1,0 +1,41 @@
+name: E2E Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Playwright tests
+        env:
+          # Provide minimal env to avoid auth/DB coupling during UI-only flows
+          AUTH_SECRET: test-secret
+          DATABASE_URL: postgresql://postgres:password@localhost:5432/qe-studio
+          DEMO_SESSION_TOKEN: random-session-token-change-this
+        run: npx playwright test
+
+      - name: Upload export artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-exports
+          path: |
+            test-results/exports/**
+          if-no-files-found: ignore
