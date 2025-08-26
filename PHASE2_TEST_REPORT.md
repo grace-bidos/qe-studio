@@ -1,7 +1,7 @@
 # Phase 2 Test Report — Alignment Processing
 
 Status: READY FOR REVIEW  
-Scope: Unit + E2E (performance tests skipped by request)
+Scope: Unit + E2E + Optional Node scripts (performance optional)
 
 ## Summary
 
@@ -17,11 +17,15 @@ Scope: Unit + E2E (performance tests skipped by request)
   - `tests/unit/trpc/align-structures.spec.ts`
     - Fallback translation aligns selected A atoms using reference B index.
     - Mocked Python API returns aligned atoms + info for Kabsch.
+  - `tests/unit/trpc/align-structures.errors.spec.ts`
+    - Validation errors on invalid inputs (no refs, bad target count, OOB, unknown method) via fallback path.
 
 - E2E (Playwright):
   - `tests/e2e/alignment-basic.spec.ts`
     - Home page alignment scenario with default sample atoms.
     - Select A rows (multi-select), select one B row, click `Align → B`, expect success dialog.
+  - `tests/e2e/alignment-errors.spec.ts`
+    - UI validations when A not selected or B reference missing.
 
 ## Tolerance Policy
 
@@ -35,14 +39,18 @@ Helpers: `tests/utils/tolerance.ts`
 ## How to Run
 
 ```bash
-# Unit-only
-npx vitest run tests/unit/trpc/align-structures.spec.ts
+// Unit-only (all alignment unit tests)
+npx vitest run tests/unit/trpc/align-structures*.spec.ts
 
-# E2E-only (starts Next.js dev server automatically)
-npx playwright test tests/e2e/alignment-basic.spec.ts
+// E2E-only (alignment flows)
+npx playwright test tests/e2e/alignment-*.spec.ts
 
-# Combined (Phase 2 scope, performance skipped)
+// Combined (Phase 2 scope; perf skipped)
 ./scripts/run-phase2-tests.sh
+
+// Comprehensive (runs Node comparison/error scripts if Python API is up)
+// Start API: python3 python-backend/simple_app.py
+./scripts/run-phase2-comprehensive.sh            # PERF=1 to include perf
 ```
 
 ## Notes
@@ -54,5 +62,5 @@ npx playwright test tests/e2e/alignment-basic.spec.ts
 
 - Unit tests: PASS  
 - E2E tests: PASS  
-- Acceptance criteria for #4 (implementation + testing) are met from a testing perspective.
-
+- Node comparison/error scripts: Optional, run locally when Python API available  
+- Acceptance criteria for #4 and #8: covered from a testing perspective.
