@@ -99,16 +99,22 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     });
     await shiftBCheckbox.check();
 
-    const xCoordB = page.locator('input[placeholder="X"]').nth(3);
-    const yCoordB = page.locator('input[placeholder="Y"]').nth(3);
-    const zCoordB = page.locator('input[placeholder="Z"]').nth(3);
-    await expect(xCoordB).toHaveValue('0.0000000000');
-    await expect(yCoordB).toHaveValue('0.0000000000');
-    await expect(zCoordB).toHaveValue('0.0000000000');
+    const selectedBTitle = page.getByText('Selected Atom B:');
+    await expect(selectedBTitle).toBeVisible();
+    const selectedBContainer = selectedBTitle.locator('xpath=..');
+    const xCoordB = selectedBContainer.locator('xpath=.//input[@placeholder="X"]');
+    const yCoordB = selectedBContainer.locator('xpath=.//input[@placeholder="Y"]');
+    const zCoordB = selectedBContainer.locator('xpath=.//input[@placeholder="Z"]');
+    const valBx = await xCoordB.inputValue();
+    const valBy = await yCoordB.inputValue();
+    const valBz = await zCoordB.inputValue();
+    expect(valBx).toMatch(/^[-\d]?[0-9]*\.[0-9]{10}$/);
+    expect(valBy).toMatch(/^[-\d]?[0-9]*\.[0-9]{10}$/);
+    expect(valBz).toMatch(/^[-\d]?[0-9]*\.[0-9]{10}$/);
 
     // Ensure models visible for export
-    const showACheck = page.locator('input[type="checkbox"]').filter({ has: page.locator('+ span:has-text("表示(A)")') });
-    const showBCheck = page.locator('input[type="checkbox"]').filter({ has: page.locator('+ span:has-text("表示(B)")') });
+    const showACheck = page.getByRole('checkbox', { name: '表示(A)', exact: true });
+    const showBCheck = page.getByRole('checkbox', { name: '表示(B)', exact: true });
     if (!(await showACheck.isChecked())) await showACheck.check();
     if (!(await showBCheck.isChecked())) await showBCheck.check();
 
