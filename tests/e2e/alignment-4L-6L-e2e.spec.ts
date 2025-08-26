@@ -118,6 +118,11 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     if (!(await showACheck.isChecked())) await showACheck.check();
     if (!(await showBCheck.isChecked())) await showBCheck.check();
 
+    // Prepare mode-specific export directory
+    const MODE_LABEL = process.env.MODE_LABEL || 'ts';
+    const exportsDir = path.resolve(process.cwd(), `test-results/exports-${MODE_LABEL}`);
+    fs.mkdirSync(exportsDir, { recursive: true });
+
     // Export HTML and assert exact content
     const dialogHandler = async (dialog: any) => {
       try {
@@ -138,21 +143,20 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     const htmlContent = fs.readFileSync(dPath, 'utf-8');
     await expect(htmlContent).toMatchSnapshot('export-4l-6l.html');
     // Save artifact
-    fs.mkdirSync(path.resolve(process.cwd(), 'test-results', 'exports'), { recursive: true });
-    fs.copyFileSync(dPath, path.resolve(process.cwd(), 'test-results', 'exports', 'export-4L-6L.html'));
+    fs.copyFileSync(dPath, path.resolve(exportsDir, 'export-4L-6L.html'));
     page.off('dialog', dialogHandler);
 
     // Copy A and assert exact content
     await page.getByRole('button', { name: 'Copy A' }).click();
     const clipA = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipA).toMatchSnapshot('copy-a.txt');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-a.txt'), clipA, 'utf-8');
+    fs.writeFileSync(path.resolve(exportsDir, 'copy-a.txt'), clipA, 'utf-8');
 
     // Copy B and assert exact content
     await page.getByRole('button', { name: 'Copy B' }).click();
     const clipB = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipB).toMatchSnapshot('copy-b.txt');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-b.txt'), clipB, 'utf-8');
+    fs.writeFileSync(path.resolve(exportsDir, 'copy-b.txt'), clipB, 'utf-8');
 
     // Copy C (Distances A-B) and assert exact TSV content
     // The Table C copy button shows an alert on success
@@ -160,6 +164,6 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     await page.getByRole('button', { name: 'クリップボードにコピー (Table C)' }).click();
     const clipC = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipC).toMatchSnapshot('copy-c.tsv');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-c.tsv'), clipC, 'utf-8');
+    fs.writeFileSync(path.resolve(exportsDir, 'copy-c.tsv'), clipC, 'utf-8');
   });
 });

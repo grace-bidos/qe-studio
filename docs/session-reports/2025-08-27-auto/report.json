@@ -1,0 +1,87 @@
+{
+  "session_id": "qe-studio-20250827-064607",
+  "window": {"from": "2025-08-27T03:46:07+09:00", "to": "2025-08-27T06:46:07+09:00"},
+  "env": {
+    "os": "Linux/WSL2",
+    "node": "v22.16.0",
+    "python": "3.12.3",
+    "model": "openai-codex-cli-agent",
+    "repo_branch": "chore/phase2-alignment-tests",
+    "head_sha": "208a59db806530eadad6ca50e774c3719d2ba188"
+  },
+  "issues": [
+    {
+      "title": "4L/6Layer データの正式配置と命名統一",
+      "symptom": "一時配置のためテストから参照しづらい",
+      "evidence": [
+        "python-backend/data/WO3_200_4L_on9W_H2O_slab8A_scf_k331.in",
+        "python-backend/data/WO3_200_6Layer_on9W_H2O_slab8A_scf_k331.in",
+        "commit 4a99b98484fdef46cf2ecf4f54452adc56de2be0"
+      ],
+      "root_cause_hypothesis": "データが work-onetime/ に仮置きされ、本番ディレクトリへ未移動（確信度=0.9）",
+      "investigation_steps": [
+        "cmd: find . -type f -name '*.in'",
+        "inspect: python-backend/data/ と work-onetime/ の内容"
+      ],
+      "fix": {"change_type": "code", "files": ["python-backend/data/*"], "commit": "4a99b98484fdef46cf2ecf4f54452adc56de2be0"},
+      "result": {"status": "fixed", "tests_passed": true, "metrics_delta": {"time_ms": null, "SLOC": null}},
+      "followups": []
+    },
+    {
+      "title": "Export/Clipboard の厳密一致 E2E を追加",
+      "symptom": "将来の改修で出力が変わっても気付けない",
+      "evidence": [
+        "tests/e2e/alignment-4L-6L-e2e.spec.ts",
+        "tests/e2e/alignment-4L-6L-e2e.spec.ts-snapshots/export-4l-6l-chromium-linux.html",
+        "test-results/pw-run.log",
+        "commit cdfde6118baa71191723afefd632dd2c20ffba9a"
+      ],
+      "root_cause_hypothesis": "Export/Clipboard の E2E 厳密比較が未整備（確信度=0.95）",
+      "investigation_steps": [
+        "cmd: npx playwright test --reporter=list",
+        "inspect: スナップショット/成果物の中身"
+      ],
+      "fix": {"change_type": "code", "files": ["tests/e2e/alignment-4L-6L-e2e.spec.ts", "tests/e2e/*-snapshots/*"], "commit": "ac70e1c93acec0876c75c0db654eae933b3a3972"},
+      "result": {"status": "fixed", "tests_passed": true, "metrics_delta": {"time_ms": null, "SLOC": null}},
+      "followups": ["CI レポートへのリンクを README に追記"]
+    },
+    {
+      "title": "PR #14 が dirty で即時マージ不可",
+      "symptom": "GitHub API: 405 / mergeable_state=dirty",
+      "evidence": [
+        "files in conflict: PHASE2_TEST_REPORT.md, scripts/run-phase2-comprehensive.sh, tests/e2e/alignment-errors.spec.ts",
+        "commit 208a59db806530eadad6ca50e774c3719d2ba188",
+        "merge sha 508c9a2267f7e85beaf407fdaec3329c89b4a745"
+      ],
+      "root_cause_hypothesis": "main の更新によりブランチと競合（確信度=0.9）",
+      "investigation_steps": [
+        "cmd: git fetch origin main && git merge origin/main",
+        "inspect: 競合箇所の <<<<<<< マーカー"
+      ],
+      "fix": {"change_type": "code", "files": ["PHASE2_TEST_REPORT.md", "scripts/run-phase2-comprehensive.sh", "tests/e2e/alignment-errors.spec.ts"], "commit": "208a59db806530eadad6ca50e774c3719d2ba188"},
+      "result": {"status": "fixed", "tests_passed": true, "metrics_delta": {"time_ms": null, "SLOC": null}},
+      "followups": []
+    },
+    {
+      "title": "CI に成果物アップロードを追加",
+      "symptom": "出力物のレビュー効率が低い",
+      "evidence": [
+        ".github/workflows/e2e.yml",
+        "commit 4a99b98484fdef46cf2ecf4f54452adc56de2be0"
+      ],
+      "root_cause_hypothesis": "アーティファクト収集が未設定（確信度=0.9）",
+      "investigation_steps": [
+        "inspect: 既存 e2e.yml 設定",
+        "cmd: git show --stat --name-only 4a99b984"
+      ],
+      "fix": {"change_type": "config", "files": [".github/workflows/e2e.yml"], "commit": "4a99b98484fdef46cf2ecf4f54452adc56de2be0"},
+      "result": {"status": "fixed", "tests_passed": true, "metrics_delta": {"time_ms": null, "SLOC": null}},
+      "followups": []
+    }
+  ],
+  "decisions": [
+    {"decision": "Adopt", "reason": "Export/Clipboard をスナップショットで厳密比較し将来の回帰を即検出", "evidence_commit": "ac70e1c93acec0876c75c0db654eae933b3a3972"},
+    {"decision": "Adopt", "reason": "HTML レポートのブロック回避のため list レポーターを採用", "evidence_commit": "cdfde6118baa71191723afefd632dd2c20ffba9a"},
+    {"decision": "Adopt", "reason": "6層ファイル名を 6Layer に統一して参照性を向上", "evidence_commit": "4a99b98484fdef46cf2ecf4f54452adc56de2be0"}
+  ]
+}
