@@ -34,6 +34,7 @@ interface AtomTableProps {
 const columnHelper = createColumnHelper<Atom>();
 
 export function AtomTable({ 
+  name,
   atoms, 
   onAtomsChange, 
   selectedRows, 
@@ -317,7 +318,7 @@ export function AtomTable({
 
 
   return (
-    <div className="w-full">
+    <div className="w-full" data-testid={name ? `atom-table-${name}` : undefined}>
       {/* 選択状況表示 */}
       <div className="mb-2 flex items-center justify-between">
         <div className="text-xs text-gray-600">
@@ -365,6 +366,7 @@ export function AtomTable({
                     : 'hover:bg-gray-50'
                   }
                 `}
+                data-testid={name ? `atom-row-${name}-${row.index}` : undefined}
                 onClick={(e) => handleRowClick(row.index, e.ctrlKey || e.metaKey, e.shiftKey)}
               >
                 {row.getVisibleCells().map(cell => (
