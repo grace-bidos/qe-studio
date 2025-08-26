@@ -1,0 +1,59 @@
+{
+  "session_id": "qe-studio-audit-2025-08-27-01",
+  "window": {"from":"2025-08-26T00:00:00","to":"2025-08-27T23:59:59"},
+  "env": {
+    "os": "Linux 5.15.167.4-microsoft-standard-WSL2 (WSL2 x86_64)",
+    "node": "v22.16.0",
+    "python": "Python 3.12.3",
+    "model": "仮説: OpenAI Codex CLI gpt-4.1系（確信度=0.5）",
+    "repo_branch": "chore/phase2-alignment-tests",
+    "head_sha": "208a59db806530eadad6ca50e774c3719d2ba188"
+  },
+  "issues": [
+    {
+      "title": "Phase 2（Alignment）包括的テスト不足（Issue #8）",
+      "symptom": "移行品質の検証が最小限で、失敗パスやUIバリデーション、境界値の網羅が不十分。",
+      "evidence": [
+        "aab150e6 2025-08-27 Phase 2: Comprehensive Alignment Test Suite — closes #8",
+        "tests/unit/trpc/align-structures.errors.spec.ts, tests/e2e/alignment-errors.spec.ts, scripts/run-phase2-comprehensive.sh",
+        "ユニットテスト出力: Tests 5 passed (5)"
+      ],
+      "root_cause_hypothesis": "移行フェーズにおいて最小限の成功パス中心で早期に機能連携を優先（確信度=0.7）。",
+      "investigation_steps": [
+        "cmd: rg/grepでalignment関連のtRPC・UI実装・既存テストを走査",
+        "inspect: src/server/api/routers/calculations.tsのfallbackAlignStructuresとzod enum制約を確認",
+        "inspect: python-backend/simple_app.py /align-structuresの仕様とエラーパスを確認",
+        "cmd: npx vitest run tests/unit/trpc/align-structures.errors.spec.ts"
+      ],
+      "fix": {
+        "change_type":"code",
+        "files":[
+          "tests/unit/trpc/align-structures.errors.spec.ts",
+          "tests/e2e/alignment-errors.spec.ts",
+          "scripts/run-phase2-tests.sh",
+          "scripts/run-phase2-comprehensive.sh",
+          "PHASE2_TEST_REPORT.md"
+        ],
+        "commit":"aab150e607c98ccd8d27cbdfa1b859eafe95b72c"
+      },
+      "result": {
+        "status":"fixed",
+        "tests_passed": true,
+        "metrics_delta": {"time_ms": null, "SLOC": 165}
+      },
+      "followups": [
+        "CIへVitest/Playwright/比較スクリプトの組み込み",
+        "Phase 3（#9）テスト設計とサンプル拡充",
+        "任意: PERF=1ベンチをCIにopt-in導入"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "decision":"Adopt",
+      "reason": "包括的テスト（失敗パス・UIバリデーション含む）を採用し、移行品質の信頼性を確保しつつPhase 3以降を円滑化。",
+      "evidence_commit":"aab150e607c98ccd8d27cbdfa1b859eafe95b72c"
+    }
+  ]
+}
+
