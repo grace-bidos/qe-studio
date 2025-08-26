@@ -32,4 +32,3 @@ test.describe('Alignment UI - validation errors', () => {
     await page.getByRole('button', { name: 'Align → B' }).click();
   });
 });
-
