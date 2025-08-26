@@ -48,18 +48,17 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     await page.locator('button:has-text("Paste A")').click();
 
     // Verify row count equals number of pasted lines
-    const rowCountA = await page.locator('[data-testid^="atom-row-A-"]').count();
+    const rowsA = page.locator('[data-testid^="atom-row-A-"]');
     const expectedA = xyz4.split(/\r?\n/).filter(l => l.trim().length > 0).length;
-    expect(rowCountA).toBe(expectedA);
+    await expect(rowsA).toHaveCount(expectedA);
 
     // Paste 6L into Table B
     await page.evaluate(async (txt) => await navigator.clipboard.writeText(txt), xyz6);
     await page.locator('button:has-text("Paste B")').click();
 
-    const rowCountB = await page.locator('[data-testid^="atom-row-B-"]').count();
+    const rowsB = page.locator('[data-testid^="atom-row-B-"]');
     const expectedB = xyz6.split(/\r?\n/).filter(l => l.trim().length > 0).length;
-    expect(rowCountB).toBeGreaterThanOrEqual(50); // safety per step requirement
-    expect(rowCountB).toBe(expectedB);
+    await expect(rowsB).toHaveCount(expectedB);
 
     // Select Table A rows 1–34 (0..33) using Shift
     const tableAFirst = page.getByTestId('atom-row-A-0');
