@@ -38,6 +38,7 @@ Helpers: `tests/utils/tolerance.ts`
 
 ## How to Run
 
+```bash
 // Unit-only (all alignment unit tests)
 npx vitest run tests/unit/trpc/align-structures*.spec.ts
 
@@ -50,6 +51,7 @@ npx playwright test tests/e2e/alignment-*.spec.ts
 // Comprehensive (runs Node comparison/error scripts if Python API is up)
 // Start API: python3 python-backend/simple_app.py
 ./scripts/run-phase2-comprehensive.sh            # PERF=1 to include perf
+```
 
 ## Notes
 
