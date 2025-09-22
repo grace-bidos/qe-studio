@@ -97,6 +97,15 @@ temp_verification.py
 *.tmp
 *.temp
 
+# Local caches for tooling
+.serena/cache/
+.npm-cache/
+.xdg_data/
+
+# Large document archives kept outside Git
+docs/onetime/*.zip
+docs_src/**/*.zip
+
 # playwright test results
 playwright-report/
 test-results/
