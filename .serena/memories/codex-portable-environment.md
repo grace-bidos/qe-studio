@@ -1,0 +1,4 @@
+- bootstrap.shはリポジトリ直下のauth.jsonを~/ .codex/auth.jsonにコピーし権限整備するよう更新。
+- fix-auth-permissions.shはサービス起動を保証してからchown/chmod。
+- verify-devcontainer.shは起動直後にbootstrap.shを呼ぶ。
+- docsにauth.json自動反映と削除注意を追記。
