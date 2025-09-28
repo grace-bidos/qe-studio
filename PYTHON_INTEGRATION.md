@@ -43,6 +43,19 @@ npm run dev
 | `calculateDistance()` | tRPC `/calculate-distance` | NumPy使用で高精度計算 |
 | `atomsToPdb()` | tRPC `/convert-format` | PDB標準準拠、複数形式対応 |
 
+### Supercell ユーティリティ
+
+新しいスーパーセル API はレイヤード構造の構築や格子変換をサポートします。
+
+| エンドポイント | 概要 |
+|-----------------|------|
+| `POST /api/supercell/lattice/from-vectors` | `CELL_PARAMETERS` ベクトルから格子定数 (a, b, c, cos) を取得 |
+| `POST /api/supercell/lattice/to-vectors` | 格子定数から直交ベクトルを再構築 |
+| `POST /api/supercell/fold` | 原子座標を単位格子内に折りたたみ |
+| `POST /api/supercell/build` | シーケンス (`AB,AA` 等) に基づいてスーパーセルを構築 |
+
+すべてのエンドポイントは Python API が利用できない場合、自動的に TypeScript 実装へフォールバックします。
+
 ### 新機能（ASE使用時）
 
 - **分子構造解析**: 化学式自動生成、重心計算、分子量計算
