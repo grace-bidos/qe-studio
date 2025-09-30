@@ -7,6 +7,7 @@ import { DistanceTable } from './distance-table';
 import { EnhancedControls } from './enhanced-controls';
 import { atomsToPdb, parseXyzBlock } from '~/lib/atom-types';
 import type { Atom } from '~/lib/atom-types';
+import { createSampleAtomsA, createSampleAtomsB } from '~/lib/sample-atoms';
 import { api } from '~/trpc/react';
 
 // Type definition for NGL viewer element with dynamically added methods
@@ -18,20 +19,9 @@ interface NGLViewerElement extends Element {
 
 export function AtomicCoordinateEditor() {
   // Sample data for testing
-  const sampleAtomsA: Atom[] = [
-    { symbol: 'C', x: 0.000, y: 0.000, z: 0.000, f1: '', f2: '', f3: '' },
-    { symbol: 'O', x: 1.200, y: 0.000, z: 0.000, f1: '', f2: '', f3: '' },
-    { symbol: 'H', x: -0.500, y: 0.866, z: 0.000, f1: '', f2: '', f3: '' },
-  ];
-
-  const sampleAtomsB: Atom[] = [
-    { symbol: 'N', x: 2.000, y: 0.000, z: 0.000, f1: '', f2: '', f3: '' },
-    { symbol: 'C', x: 3.200, y: 0.000, z: 0.000, f1: '', f2: '', f3: '' },
-  ];
-
   // State for atoms
-  const [atomsA, setAtomsA] = useState<Atom[]>(sampleAtomsA);
-  const [atomsB, setAtomsB] = useState<Atom[]>(sampleAtomsB);
+  const [atomsA, setAtomsA] = useState<Atom[]>(createSampleAtomsA());
+  const [atomsB, setAtomsB] = useState<Atom[]>(createSampleAtomsB());
   
   // State for tracking original atoms on load
   const [originalAtomsAOnLoad, setOriginalAtomsAOnLoad] = useState<Atom[]>([]);
@@ -63,11 +53,6 @@ export function AtomicCoordinateEditor() {
   const [coordB, setCoordB] = useState({ x: '', y: '', z: '' });
   const [shiftTableA, setShiftTableA] = useState(false);
   const [shiftTableB, setShiftTableB] = useState(false);
-  
-  // State for supercell creation
-  const [supercellNx, setSupercellNx] = useState(2);
-  const [supercellNy, setSupercellNy] = useState(2);
-  const [supercellNz, setSupercellNz] = useState(1);
   
   // Refs
   const nglViewerRef = useRef<HTMLDivElement>(null);
@@ -437,9 +422,6 @@ export function AtomicCoordinateEditor() {
   // tRPC mutation for alignment
   const alignStructuresMutation = api.calculations.alignStructures.useMutation();
 
-  // tRPC mutation for supercell creation
-  const createSupercellMutation = api.calculations.createSupercell.useMutation();
-
   // State for alignment progress
   const [alignmentInProgress, setAlignmentInProgress] = useState(false);
 
@@ -539,32 +521,6 @@ export function AtomicCoordinateEditor() {
       setAlignmentInProgress(false);
     }
   }, [selectedRowsA, selectedRowsB, atomsA, atomsB, alignStructuresMutation]);
-
-  // Handle supercell creation
-  const handleCreateSupercell = useCallback(async () => {
-    if (atomsA.length === 0) {
-      alert('Table Aに原子データがありません。');
-      return;
-    }
-
-    try {
-      const supercellAtoms = await createSupercellMutation.mutateAsync({
-        atoms: atomsA,
-        nx: supercellNx,
-        ny: supercellNy,
-        nz: supercellNz,
-      });
-
-      // 結果をTable Bに設定
-      setAtomsB(supercellAtoms);
-      setOriginalAtomsBOnLoad([...supercellAtoms]);
-
-      alert(`スーパーセル作成完了: ${supercellNx}×${supercellNy}×${supercellNz} (${supercellAtoms.length}原子)`);
-    } catch (error) {
-      console.error('Supercell creation error:', error);
-      alert('スーパーセル作成に失敗しました: ' + (error instanceof Error ? error.message : '不明なエラー'));
-    }
-  }, [atomsA, supercellNx, supercellNy, supercellNz, createSupercellMutation, setAtomsB, setOriginalAtomsBOnLoad]);
 
   // Export to HTML
   const handleExportHTML = useCallback(() => {
@@ -844,60 +800,6 @@ export function AtomicCoordinateEditor() {
               </div>
             </div>
             
-            {/* Supercell Creation */}
-            <div className="mt-2 p-2 border rounded bg-blue-50">
-              <h3 className="text-sm font-medium mb-2">スーパーセル作成</h3>
-              <div className="space-y-2">
-                <div className="flex gap-2 items-center">
-                  <label className="text-xs w-4">x:</label>
-                  <select 
-                    value={supercellNx} 
-                    onChange={(e) => setSupercellNx(Number(e.target.value))}
-                    className="px-1 py-0.5 text-xs border rounded"
-                  >
-                    <option value={1}>1</option>
-                    <option value={2}>2</option>
-                    <option value={3}>3</option>
-                  </select>
-                  <label className="text-xs w-4">y:</label>
-                  <select 
-                    value={supercellNy} 
-                    onChange={(e) => setSupercellNy(Number(e.target.value))}
-                    className="px-1 py-0.5 text-xs border rounded"
-                  >
-                    <option value={1}>1</option>
-                    <option value={2}>2</option>
-                    <option value={3}>3</option>
-                  </select>
-                  <label className="text-xs w-4">z:</label>
-                  <select 
-                    value={supercellNz} 
-                    onChange={(e) => setSupercellNz(Number(e.target.value))}
-                    className="px-1 py-0.5 text-xs border rounded"
-                  >
-                    <option value={1}>1</option>
-                    <option value={2}>2</option>
-                    <option value={3}>3</option>
-                  </select>
-                </div>
-                <button 
-                  onClick={handleCreateSupercell}
-                  disabled={createSupercellMutation.isPending || atomsA.length === 0}
-                  className={`w-full px-2 py-1 text-xs rounded transition-colors ${
-                    createSupercellMutation.isPending || atomsA.length === 0
-                      ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
-                      : 'bg-purple-500 text-white hover:bg-purple-600'
-                  }`}
-                >
-                  {createSupercellMutation.isPending ? '作成中...' : 'スーパーセル作成 → B'}
-                </button>
-                <div className="text-xs text-gray-600">
-                  {atomsA.length > 0 && (
-                    `予想原子数: ${atomsA.length * supercellNx * supercellNy * supercellNz}`
-                  )}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
