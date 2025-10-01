@@ -93,6 +93,14 @@ tail -f logs/*.log
    - Table B に12個の原子が表示される（3原子 × 2 × 2 × 1）
    - 3D ビューアでスーパーセルが可視化される
 
+## 🧪 ZPE Vibrations ワークスペース
+
+- アクセス: http://localhost:3000/zpe-vibrations
+- Pythonバックエンドの `/api/zpe/preview` / `/api/calculations` エンドポイントが利用可能であることが前提です
+- Supabaseにアップロードされた QE INPUT ファイルから原子情報を取得し、テーブルと3Dビューで可動原子を選択できます
+- 「ZPE計算を開始」ボタンで Python バックエンドにジョブをキュー登録し、完了後はZPE値と生成成果物のパスをUI上で確認できます
+- 認証が必要な環境では Supabase JWT を入力することで計算APIにアクセスできます（自動取得機能は今後追加予定）
+
 ## 📁 ファイル構造
 
 ```
