@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 from services.supabase_client import get_supabase_client
+from services.zpe_vibrations import ZPEComputationConfig, run_vibrations
 
 logger = logging.getLogger(__name__)
 
@@ -31,10 +32,11 @@ class QECalculator:
         self.max_concurrent = int(os.getenv('MAX_CONCURRENT_CALCULATIONS', '2'))
     
     async def start_calculation_async(
-        self, 
-        calculation_id: str, 
-        input_file_record: Dict[str, Any], 
-        parameters: Optional[Dict[str, Any]] = None
+        self,
+        calculation_id: str,
+        input_file_record: Dict[str, Any],
+        parameters: Optional[Dict[str, Any]] = None,
+        calculation_type: Optional[str] = None,
     ):
         """
         計算を非同期で開始
@@ -69,7 +71,12 @@ class QECalculator:
             
             # バックグラウンドタスクとして実行
             asyncio.create_task(
-                self._execute_calculation(calculation_id, input_file_record, parameters)
+                self._execute_calculation(
+                    calculation_id,
+                    input_file_record,
+                    parameters,
+                    calculation_type=calculation_type,
+                )
             )
             
         except Exception as e:
@@ -81,10 +88,12 @@ class QECalculator:
             )
     
     async def _execute_calculation(
-        self, 
-        calculation_id: str, 
-        input_file_record: Dict[str, Any], 
-        parameters: Optional[Dict[str, Any]] = None
+        self,
+        calculation_id: str,
+        input_file_record: Dict[str, Any],
+        parameters: Optional[Dict[str, Any]] = None,
+        *,
+        calculation_type: Optional[str] = None,
     ):
         """
         実際の計算実行（スタブ実装）
@@ -110,39 +119,24 @@ class QECalculator:
             
             input_content = storage_response.data
             
-            # デモ用の遅延（実際の計算時間をシミュレート）
-            calculation_type = parameters.get('calculation_type', 'scf') if parameters else 'scf'
-            
-            if calculation_type == 'scf':
-                await asyncio.sleep(10)  # 10秒のシミュレーション
-            elif calculation_type == 'bands':
-                await asyncio.sleep(30)  # 30秒のシミュレーション
+            job_type = calculation_type or (parameters or {}).get("calculation_type")
+            job_type = (job_type or "SCF").upper()
+
+            if job_type == "ZPE":
+                await self._run_zpe_calculation(
+                    calculation_id,
+                    input_file_record,
+                    input_content,
+                    parameters or {},
+                )
             else:
-                await asyncio.sleep(15)  # 15秒のシミュレーション
-            
-            # デモ用の結果生成
-            demo_results = await self._generate_demo_results(
-                calculation_type, 
-                input_file_record["filename"]
-            )
-            
-            # 出力ファイルを作成してアップロード
-            output_file_id = await self._create_output_file(
-                calculation_id,
-                input_file_record,
-                demo_results
-            )
-            
-            # 計算完了の更新
-            await self._update_calculation_status(
-                calculation_id,
-                "COMPLETED",
-                end_time=datetime.now(),
-                output_file_id=output_file_id,
-                results=demo_results
-            )
-            
-            logger.info(f"Calculation {calculation_id} completed successfully")
+                await self._simulate_standard_calculation(
+                    calculation_id,
+                    input_file_record,
+                    input_content,
+                    job_type,
+                    parameters or {},
+                )
             
         except Exception as e:
             logger.error(f"Calculation {calculation_id} failed: {e}")
@@ -157,7 +151,165 @@ class QECalculator:
             # 実行中リストから削除
             if calculation_id in self.running_calculations:
                 del self.running_calculations[calculation_id]
-    
+
+    async def _simulate_standard_calculation(
+        self,
+        calculation_id: str,
+        input_file_record: Dict[str, Any],
+        input_content: bytes,
+        calculation_type: str,
+        parameters: Dict[str, Any],
+    ) -> None:
+        # デモ用の遅延（実際の計算時間をシミュレート）
+        if calculation_type == "SCF":
+            await asyncio.sleep(10)
+        elif calculation_type == "BANDS":
+            await asyncio.sleep(30)
+        else:
+            await asyncio.sleep(15)
+
+        demo_results = await self._generate_demo_results(
+            calculation_type.lower(), input_file_record["filename"]
+        )
+
+        output_file_id = await self._create_output_file(
+            calculation_id,
+            input_file_record,
+            demo_results,
+        )
+
+        await self._update_calculation_status(
+            calculation_id,
+            "COMPLETED",
+            end_time=datetime.now(),
+            output_file_id=output_file_id,
+            results=demo_results,
+        )
+
+        logger.info(f"Calculation {calculation_id} completed successfully")
+
+    async def _run_zpe_calculation(
+        self,
+        calculation_id: str,
+        input_file_record: Dict[str, Any],
+        input_content: bytes,
+        parameters: Dict[str, Any],
+    ) -> None:
+        supabase = get_supabase_client()
+
+        mobile_indices = parameters.get("mobile_indices", [])
+        if not isinstance(mobile_indices, list) or not mobile_indices:
+            raise ValueError("ZPE calculation requires non-empty mobile_indices list")
+
+        config = ZPEComputationConfig(
+            vib_name=parameters.get("vib_name", "vib_ads"),
+            delta=float(parameters.get("delta", 0.01)),
+            kpts_default=tuple(parameters.get("kpts", (3, 3, 1))),
+            low_cut_cm=float(parameters.get("low_cut_cm", 50.0)),
+            outdir=parameters.get("outdir", "calc_scratch"),
+            pseudo_map=parameters.get("pseudopotentials"),
+            use_mpi=bool(parameters.get("use_mpi", True)),
+            np_core=int(parameters.get("np_core", 12)),
+        )
+
+        use_environ = bool(parameters.get("use_environ", False))
+        new_calc = bool(parameters.get("new_calc", False))
+        environ_storage_path = parameters.get("environ_storage_path")
+        environ_inline = parameters.get("environ_content")
+
+        def _run_job():
+            import os
+
+            with tempfile.TemporaryDirectory() as tmpdir:
+                working_dir = Path(tmpdir)
+                filename = parameters.get("input_filename") or input_file_record["filename"]
+                qe_path = working_dir / filename
+                qe_path.write_bytes(input_content)
+
+                if use_environ and environ_inline:
+                    (working_dir / "environ.in").write_text(
+                        environ_inline,
+                        encoding="utf-8",
+                    )
+
+                if use_environ and environ_storage_path:
+                    storage = supabase.storage.from_("qe-files").download(environ_storage_path)
+                    if storage.error:
+                        raise RuntimeError(
+                            f"Failed to download environ.in from storage: {storage.error.message}"
+                        )
+                    (working_dir / "environ.in").write_bytes(storage.data)
+
+                original_cwd = Path.cwd()
+                try:
+                    os.chdir(working_dir)
+                    result = run_vibrations(
+                        qe_path,
+                        mobile_indices,
+                        config=config,
+                        use_environ=use_environ,
+                        new_calc=new_calc,
+                    )
+                    artifacts = [
+                        {
+                            "name": result.summary_path.name,
+                            "data": result.summary_path.read_bytes(),
+                            "content_type": "text/plain",
+                        },
+                        {
+                            "name": result.csv_path.name,
+                            "data": result.csv_path.read_bytes(),
+                            "content_type": "text/csv",
+                        },
+                    ]
+                finally:
+                    os.chdir(original_cwd)
+
+                return result, artifacts
+
+        result, artifacts = await asyncio.to_thread(_run_job)
+
+        artifact_infos = []
+        for artifact in artifacts:
+            storage_path = (
+                f"{input_file_record['user_id']}/calculations/{calculation_id}/{artifact['name']}"
+            )
+            upload_response = supabase.storage.from_("qe-files").upload(
+                storage_path,
+                artifact["data"],
+                file_options={"content-type": artifact["content_type"], "upsert": True},
+            )
+            if upload_response.error:
+                raise RuntimeError(
+                    f"Failed to upload artifact {artifact['name']}: {upload_response.error.message}"
+                )
+            artifact_infos.append({
+                "name": artifact["name"],
+                "path": storage_path,
+                "content_type": artifact["content_type"],
+            })
+
+        results_payload = {
+            "calculation_type": "ZPE",
+            "zpe_ev": result.zpe_ev,
+            "frequencies_cm": result.frequencies_cm,
+            "mobile_indices": result.mobile_indices,
+            "kpts": list(result.kpts),
+            "cache_report": result.cache_report,
+            "use_environ": result.use_environ,
+            "mode": result.mode,
+            "artifacts": artifact_infos,
+        }
+
+        await self._update_calculation_status(
+            calculation_id,
+            "COMPLETED",
+            end_time=result.end_time,
+            results=results_payload,
+        )
+
+        logger.info(f"ZPE calculation {calculation_id} completed successfully")
+
     async def _generate_demo_results(self, calculation_type: str, input_filename: str) -> Dict[str, Any]:
         """デモ用の計算結果を生成"""
         import random

@@ -18,7 +18,7 @@ import os
 from contextlib import asynccontextmanager
 
 from auth.middleware import verify_supabase_jwt
-from routers import files, calculations, structures
+from routers import files, calculations, structures, zpe
 from models.responses import HealthResponse
 
 security = HTTPBearer()
@@ -66,6 +66,7 @@ app.add_middleware(
 app.include_router(files.router, prefix="/api/files", tags=["files"])
 app.include_router(calculations.router, prefix="/api/calculations", tags=["calculations"])
 app.include_router(structures.router, prefix="/api/structures", tags=["structures"])
+app.include_router(zpe.router, prefix="/api/zpe", tags=["zpe"])
 
 
 @app.get("/", response_model=HealthResponse)
