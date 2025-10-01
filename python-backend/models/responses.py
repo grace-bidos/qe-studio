@@ -153,3 +153,27 @@ class ValidationResponse(BaseModel):
     validation_errors: List[str] = []
     validation_warnings: List[str] = []
     suggestions: List[str] = []
+
+
+class ZPEAtom(BaseModel):
+    """ZPEプレビュー用の原子情報"""
+
+    index: int
+    element: str
+    position: List[float]
+    fixed: bool
+
+
+class ZPEPreviewResponse(BaseModel):
+    """ZPE振動解析プレビューのレスポンス"""
+
+    file_id: str
+    filename: str
+    formula: str
+    natoms: int
+    atoms: List[ZPEAtom]
+    system_params: Dict[str, Any]
+    electrons_params: Dict[str, Any]
+    kpoints: Optional[Dict[str, Any]] = None
+    cell_parameters: Optional[List[List[float]]] = None
+    warnings: List[str] = []

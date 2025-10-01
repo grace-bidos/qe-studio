@@ -69,7 +69,12 @@ async def start_calculation(
         
         # バックグラウンドで計算を開始
         # 注意: 本番環境では適切なジョブキューを使用
-        await qe_calculator.start_calculation_async(calculation["id"], input_file, request.parameters)
+        await qe_calculator.start_calculation_async(
+            calculation["id"],
+            input_file,
+            request.parameters,
+            calculation_type=request.calculation_type.upper(),
+        )
         
         return CalculationResponse(
             calculation_id=calculation["id"],
