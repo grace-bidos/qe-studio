@@ -1,6 +1,7 @@
 import { postRouter } from "~/server/api/routers/post";
 import { adminRouter } from "~/server/api/routers/admin";
 import { calculationsRouter } from "~/server/api/routers/calculations";
+import { supercellRouter } from "~/server/api/routers/supercell";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -12,6 +13,7 @@ export const appRouter = createTRPCRouter({
   post: postRouter,
   admin: adminRouter,
   calculations: calculationsRouter,
+  supercell: supercellRouter,
 });
 
 // export type definition of API

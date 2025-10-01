@@ -32,6 +32,11 @@ interface DistanceTableProps {
 
 const columnHelper = createColumnHelper<DistanceRow>();
 
+type ColumnMeta = {
+  headerClassName?: string;
+  cellClassName?: string;
+};
+
 export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
   const data = useMemo(() => {
     const minRows = Math.min(atomsA.length, atomsB.length);
@@ -66,11 +71,17 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
 
   const columns = useMemo(() => [
     columnHelper.accessor('rowNumber', {
-      header: 'Row #',
-      size: 60,
-      minSize: 60,
+      header: () => <span className="font-mono text-xs text-gray-500">#</span>,
+      size: 48,
+      minSize: 48,
+      meta: {
+        headerClassName:
+          'sticky left-0 z-20 bg-gray-50 text-right font-mono text-xs text-gray-500 border-r border-gray-200',
+        cellClassName:
+          'sticky left-0 z-10 bg-white text-right font-mono text-xs text-gray-500 border-r border-gray-200',
+      },
       cell: info => (
-        <div className="text-right px-1 py-0.5">
+        <div className="px-0 py-0.5 text-right">
           {info.getValue()}
         </div>
       ),
@@ -116,12 +127,11 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
   const getFormattedText = () => {
     if (data.length === 0) return "";
     
-    const headers = ["Row #", "Atom A", "Atom B", "Distance (Å)"];
+    const headers = ["Atom A", "Atom B", "Distance (Å)"];
     const lines = [headers.join("\t")];
     
     for (const row of data) {
       lines.push([
-        row.rowNumber,
         row.atomA,
         row.atomB,
         row.distance
@@ -162,7 +172,9 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
                   <TableHead 
                     key={header.id}
                     style={{ minWidth: header.column.columnDef.minSize }}
-                    className="px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50"
+                    className={`px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50 ${
+                      (header.column.columnDef.meta as ColumnMeta | undefined)?.headerClassName ?? ''
+                    }`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -182,6 +194,9 @@ export function DistanceTable({ atomsA, atomsB }: DistanceTableProps) {
                   <TableCell 
                     key={cell.id}
                     style={{ minWidth: cell.column.columnDef.minSize }}
+                    className={`${
+                      (cell.column.columnDef.meta as ColumnMeta | undefined)?.cellClassName ?? ''
+                    }`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>

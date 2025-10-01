@@ -33,6 +33,11 @@ interface AtomTableProps {
 
 const columnHelper = createColumnHelper<Atom>();
 
+type ColumnMeta = {
+  headerClassName?: string;
+  cellClassName?: string;
+};
+
 export function AtomTable({ 
   name,
   atoms, 
@@ -86,8 +91,9 @@ export function AtomTable({
     setEditingCell(null);
   }, [atoms, onAtomsChange]);
 
-  const columns = useMemo(() => [
-    columnHelper.accessor('symbol', {
+  const columns = useMemo(() => {
+    const baseColumns = [
+      columnHelper.accessor('symbol', {
       header: 'Atom',
       size: 50,
       minSize: 50,
@@ -114,8 +120,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('x', {
+      }),
+      columnHelper.accessor('x', {
       header: 'x',
       size: 120,
       minSize: 120,
@@ -142,8 +148,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('y', {
+      }),
+      columnHelper.accessor('y', {
       header: 'y',
       size: 120,
       minSize: 120,
@@ -170,8 +176,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('z', {
+      }),
+      columnHelper.accessor('z', {
       header: 'z',
       size: 120,
       minSize: 120,
@@ -198,8 +204,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('f1', {
+      }),
+      columnHelper.accessor('f1', {
       header: 'flag1',
       size: 60,
       minSize: 60,
@@ -226,8 +232,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('f2', {
+      }),
+      columnHelper.accessor('f2', {
       header: 'flag2',
       size: 60,
       minSize: 60,
@@ -254,8 +260,8 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-    columnHelper.accessor('f3', {
+      }),
+      columnHelper.accessor('f3', {
       header: 'flag3',
       size: 60,
       minSize: 60,
@@ -282,8 +288,27 @@ export function AtomTable({
           </div>
         );
       },
-    }),
-  ], [editingCell, editValue, handleCellEdit, startEdit]);
+      }),
+    ];
+
+    const rowNumberColumn = columnHelper.display({
+      id: 'rowNumber',
+      header: () => <span className="font-mono text-xs text-gray-500">#</span>,
+      size: 48,
+      minSize: 48,
+      meta: {
+        headerClassName:
+          'sticky left-0 z-20 bg-gray-50 text-right font-mono text-xs text-gray-500 border-r border-gray-200',
+        cellClassName:
+          'sticky left-0 z-10 bg-white text-right font-mono text-xs text-gray-500 border-r border-gray-200',
+      },
+      cell: ({ row }) => (
+        <div className="px-0 py-0.5 text-right">{row.index + 1}</div>
+      ),
+    });
+
+    return [rowNumberColumn, ...baseColumns];
+  }, [editingCell, editValue, handleCellEdit, startEdit]);
 
   const table = useReactTable({
     data: atoms,
@@ -342,7 +367,9 @@ export function AtomTable({
                   <TableHead 
                     key={header.id}
                     style={{ minWidth: header.column.columnDef.minSize }}
-                    className="px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50"
+                    className={`px-2 py-1 text-left font-medium text-gray-700 border-b bg-gray-50 ${
+                      (header.column.columnDef.meta as ColumnMeta | undefined)?.headerClassName ?? ''
+                    }`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -362,7 +389,7 @@ export function AtomTable({
                 className={`
                   cursor-pointer transition-colors
                   ${selectedRows.includes(row.index) 
-                    ? 'bg-blue-100 hover:bg-blue-150 border-l-4 border-l-blue-500' 
+                    ? 'bg-blue-100 hover:bg-blue-150 border-l-4 border-l-blue-500 [&>td:first-child]:bg-blue-100 [&>td:first-child]:font-semibold' 
                     : 'hover:bg-gray-50'
                   }
                 `}
@@ -373,6 +400,9 @@ export function AtomTable({
                   <TableCell 
                     key={cell.id}
                     style={{ minWidth: cell.column.columnDef.minSize }}
+                    className={`${
+                      (cell.column.columnDef.meta as ColumnMeta | undefined)?.cellClassName ?? ''
+                    }`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
