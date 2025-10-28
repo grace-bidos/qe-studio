@@ -3,9 +3,9 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 
 interface NGLViewerProps {
-  width?: number;
-  height?: number;
-  backgroundColor?: 'white' | 'black';
+  width?: number | string;
+  height?: number | string;
+  backgroundColor?: 'white' | 'black' | string;
   className?: string;
 }
 
@@ -16,14 +16,15 @@ declare global {
 }
 
 export function NGLViewer({ 
-  width = 600, 
-  height = 400, 
+  width = '100%', 
+  height = '100%', 
   backgroundColor = 'white',
   className = ""
 }: NGLViewerProps) {
   const viewerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
   const isReadyRef = useRef(false);
+  const resizeHandlerRef = useRef<(() => void) | null>(null);
 
   const loadPDB = useCallback((name: string, pdbString: string, colorVal?: string | null, opacity = 1.0, showLabel = false) => {
     if (!isReadyRef.current || !stageRef.current) return;
@@ -43,12 +44,15 @@ export function NGLViewer({
       const blob = new Blob([pdbString], { type: 'text/plain' });
       
       stage.loadFile(blob, { ext: 'pdb', name: name }).then((component: any) => {
-        const repParams: any = { opacity: opacity };
-        
-        if (colorVal && colorVal.trim() !== "") {
+        const repParams: Record<string, unknown> = { opacity };
+        const normalizedColor = colorVal?.trim().toLowerCase();
+
+        if (normalizedColor && normalizedColor !== 'default' && colorVal) {
           repParams.color = colorVal;
+        } else {
+          repParams.colorScheme = 'elementSymbol';
         }
-        
+
         component.addRepresentation('ball+stick', repParams);
         
         if (showLabel) {
@@ -131,6 +135,15 @@ export function NGLViewer({
             const stage = new window.NGL.Stage(viewerRef.current);
             stageRef.current = stage;
             isReadyRef.current = true;
+            const handleResize = () => {
+              try {
+                stage.handleResize();
+              } catch (resizeError) {
+                console.error('Error handling stage resize:', resizeError);
+              }
+            };
+            resizeHandlerRef.current = handleResize;
+            window.addEventListener('resize', handleResize);
 
             // Set initial background
             stage.setParameters({ backgroundColor: backgroundColor });
@@ -157,6 +170,10 @@ export function NGLViewer({
         stageRef.current = null;
         isReadyRef.current = false;
       }
+      if (resizeHandlerRef.current) {
+        window.removeEventListener('resize', resizeHandlerRef.current);
+        resizeHandlerRef.current = null;
+      }
     };
   }, [backgroundColor]);
 
@@ -170,8 +187,8 @@ export function NGLViewer({
       <div 
         ref={viewerRef}
         style={{ 
-          width: `${width}px`, 
-          height: `${height}px`,
+          width: typeof width === 'number' ? `${width}px` : width,
+          height: typeof height === 'number' ? `${height}px` : height,
           background: backgroundColor === 'white' ? '#ffffff' : backgroundColor === 'black' ? '#000000' : backgroundColor
         }}
         className="relative"
