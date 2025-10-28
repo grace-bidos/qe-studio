@@ -24,6 +24,16 @@ This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3
 - 設定したパスワードを入力してログインします
 - ログアウトボタンからセッションを終了できます
 
+## Documentation
+
+- エージェント向けポリシー: [docs/policies/AGENTS.md](docs/policies/AGENTS.md)
+- Claude 向け開発ガイド: [docs/agents/CLAUDE.md](docs/agents/CLAUDE.md)
+- 開発サーバー起動ガイド: [docs/setup/dev-server.md](docs/setup/dev-server.md)
+- Python 統合ガイド: [docs/setup/python-integration.md](docs/setup/python-integration.md)
+- フェーズ1 テスト報告書: [docs/reports/phase1-test.md](docs/reports/phase1-test.md)
+- フェーズ2 テスト報告書: [docs/reports/phase2-test.md](docs/reports/phase2-test.md)
+- 参考資料（川口卒論要約）: [docs/reference/kawaguchi_thesis.md](docs/reference/kawaguchi_thesis.md)
+
 ## What's next? How do I make an app with this?
 
 We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.

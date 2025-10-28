@@ -109,6 +109,7 @@ pytest
 FastAPI自動生成ドキュメント:
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
+- プロジェクト全体の統合手順: [../docs/setup/python-integration.md](../docs/setup/python-integration.md)
 
 ## 本番デプロイ
 
