@@ -5,6 +5,11 @@
 
 set -e
 
+# スクリプトの配置場所からプロジェクトルートを解決
+SCRIPT_DIR="$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+cd "${REPO_ROOT}"
+
 # カラー出力用の定義
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -113,7 +118,7 @@ echo -e "   • Python: ${YELLOW}logs/python-backend.log${NC}"
 echo -e "   • Next.js: ${YELLOW}logs/nextjs-frontend.log${NC}"
 echo ""
 echo -e "${BLUE}🛑 サーバー停止:${NC}"
-echo -e "   • ${YELLOW}./stop-dev.sh${NC} または ${YELLOW}Ctrl+C${NC}"
+echo -e "   • ${YELLOW}./scripts/dev/stop-dev.sh${NC} または ${YELLOW}Ctrl+C${NC}"
 echo ""
 echo -e "${BLUE}🔧 機能テスト:${NC}"
 echo -e "   1. ブラウザで http://localhost:${FRONTEND_PORT} にアクセス"

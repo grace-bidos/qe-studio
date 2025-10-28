@@ -4,12 +4,12 @@
 
 ### 起動
 ```bash
-./start-dev.sh
+./scripts/dev/start-dev.sh
 ```
 
 ### 停止
 ```bash
-./stop-dev.sh
+./scripts/dev/stop-dev.sh
 ```
 
 または起動中に `Ctrl+C`
@@ -56,7 +56,7 @@
    netstat -tlnp | grep -E ":3000|:3002|:8001"
    
    # プロセスを手動停止
-   ./stop-dev.sh
+   ./scripts/dev/stop-dev.sh
    ```
 
 ### ログの確認
@@ -97,8 +97,10 @@ tail -f logs/*.log
 
 ```
 qe-studio/
-├── start-dev.sh          # 開発サーバー起動スクリプト
-├── stop-dev.sh           # 開発サーバー停止スクリプト
+├── scripts/
+│   └── dev/
+│       ├── start-dev.sh      # 開発サーバー起動スクリプト
+│       └── stop-dev.sh       # 開発サーバー停止スクリプト
 ├── logs/                 # ログディレクトリ
 │   ├── python-backend.log
 │   └── nextjs-frontend.log
@@ -121,7 +123,7 @@ qe-studio/
 初回セットアップ後は、以下のコマンドだけで即座に起動できます:
 
 ```bash
-./start-dev.sh
+./scripts/dev/start-dev.sh
 ```
 
 これで Python + Next.js の両方が自動的に起動し、ブラウザでアクセス可能になります！
