@@ -27,16 +27,24 @@
     /* Path Aliases */
     "baseUrl": ".",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./apps/web/src/*"]
     }
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.cjs",
-    "**/*.js",
-    ".next/types/**/*.ts"
+    "apps/web/next-env.d.ts",
+    "apps/web/**/*.ts",
+    "apps/web/**/*.tsx",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "playwright.config.ts",
+    "tools/**/*.ts"
   ],
-  "exclude": ["node_modules", "pyqt-venv", "pyqt_env", "scripts", "vitest.setup.ts", "python-backend", "tests"]
+  "exclude": [
+    "node_modules",
+    "pyqt-venv",
+    "pyqt_env",
+    "tools/scripts/**/*.js",
+    "apps/python-api",
+    "var"
+  ]
 }
