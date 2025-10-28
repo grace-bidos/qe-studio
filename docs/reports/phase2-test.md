@@ -40,17 +40,17 @@ Helpers: `tests/utils/tolerance.ts`
 
 ```bash
 // Unit-only (all alignment unit tests)
-npx vitest run tests/unit/trpc/align-structures*.spec.ts
+npx vitest run apps/web/tests/unit/trpc/align-structures*.spec.ts
 
 // E2E-only (alignment flows)
-npx playwright test tests/e2e/alignment-*.spec.ts
+npx playwright test apps/web/tests/e2e/alignment-*.spec.ts
 
 // Combined (Phase 2 scope; perf skipped)
-./scripts/run-phase2-tests.sh
+./tools/scripts/run-phase2-tests.sh
 
 // Comprehensive (runs Node comparison/error scripts if Python API is up)
-// Start API: python3 python-backend/simple_app.py
-./scripts/run-phase2-comprehensive.sh            # PERF=1 to include perf
+// Start API: python3 apps/python-api/simple_app.py
+./tools/scripts/run-phase2-comprehensive.sh            # PERF=1 to include perf
 ```
 
 ## Notes

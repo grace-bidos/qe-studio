@@ -1,8 +1,8 @@
 # Simple docx -> Markdown pipeline (Pandoc)
 
-DOCS_ZIP ?= docs_src/thesis_ref/_archive/過去卒論.zip
-UNZIP_DIR ?= docs_src/thesis_ref/docx
-MD_DIR ?= docs_md/thesis_ref
+DOCS_ZIP ?= resources/thesis-pdf/thesis_ref/_archive/過去卒論.zip
+UNZIP_DIR ?= resources/thesis-pdf/thesis_ref/docx
+MD_DIR ?= resources/thesis-md/thesis_ref
 
 .PHONY: all unzip convert clean
 
@@ -15,7 +15,7 @@ unzip:
 
 # 2) 変換（再帰）: $(UNZIP_DIR) 配下の .docx をすべて $(MD_DIR) 配下に出力
 convert:
-	bash scripts/convert_docx_to_md.sh "$(UNZIP_DIR)" "$(MD_DIR)"
+	bash tools/scripts/pdf/convert_docx_to_md.sh "$(UNZIP_DIR)" "$(MD_DIR)"
 
 clean:
 	rm -rf "$(MD_DIR)"

@@ -1,1 +1,0 @@
-# QE Studio Authentication Module

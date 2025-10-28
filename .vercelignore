@@ -6,8 +6,8 @@ node_modules
 # Testing
 /coverage
 .nyc_output
-/tests
-/scripts
+/apps/web/tests
+/tools/scripts
 /verification_package
 playwright.config.ts
 vitest.config.ts

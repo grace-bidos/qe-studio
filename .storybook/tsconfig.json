@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["@storybook/nextjs", "@storybook/test"],
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "../.storybook/**/*",
+    "../packages/ui/**/*",
+    "../apps/web/src/**/*"
+  ]
+}

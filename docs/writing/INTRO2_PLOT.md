@@ -71,5 +71,5 @@
 ---
 
 （参照）
-- 秋山：`docs_md/thesis_ref/過去卒論/その他/令和6年度_卒業研究論文_秋山禅_ver.06.md`
-- 関原：`docs_md/thesis_ref/ORR/2025_電気化学会_関原.md`
+- 秋山：`resources/thesis-md/thesis_ref/過去卒論/その他/令和6年度_卒業研究論文_秋山禅_ver.06.md`
+- 関原：`resources/thesis-md/thesis_ref/ORR/2025_電気化学会_関原.md`

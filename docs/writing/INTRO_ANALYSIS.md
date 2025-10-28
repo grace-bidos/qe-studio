@@ -1,10 +1,10 @@
 # 卒業論文「序論」スタイル分析レポート（QEユーティリティGUI向け）
 
-本書は `docs_md/thesis_ref/` にある過去卒論（docx/PDF 由来のMarkdown）を対象に、序論の文体・構成・分量・引用傾向を整理したものである。最終的に本プロジェクトの序論執筆規範を決める足場とする。
+本書は `resources/thesis-md/thesis_ref/` にある過去卒論（docx/PDF 由来のMarkdown）を対象に、序論の文体・構成・分量・引用傾向を整理したものである。最終的に本プロジェクトの序論執筆規範を決める足場とする。
 
 ## 対象と概要
-- 対象: `docs_md/thesis_ref/` 配下のMarkdown（自動変換済み）。
-- 集計: `scripts/pdf/summarize_outputs.py` による機械集計＋目視抽出。
+- 対象: `resources/thesis-md/thesis_ref/` 配下のMarkdown（自動変換済み）。
+- 集計: `tools/scripts/pdf/summarize_outputs.py` による機械集計＋目視抽出。
 - スナップショット（生成時点）:
   - 総Markdown数: 19
   - PDF由来: 8, DOCX由来: 3（残りは変換経路不明）
@@ -53,5 +53,4 @@
 
 ---
 
-本レポートは作業スナップショット（変換進行中）に基づく。最終執筆時には、`docs_md/thesis_ref/` の追加分を再走査し、数値（総件数・引用パターン等）を更新すること。
-
+本レポートは作業スナップショット（変換進行中）に基づく。最終執筆時には、`resources/thesis-md/thesis_ref/` の追加分を再走査し、数値（総件数・引用パターン等）を更新すること。

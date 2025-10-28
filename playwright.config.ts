@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './apps/web/tests/e2e',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -16,10 +16,10 @@ export default defineConfig({
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'artifacts/tests/playwright/html', open: 'never' }],
+    ['html', { outputFolder: 'var/tests/playwright/html', open: 'never' }],
   ],
   /* Directory for Playwright to store traces, screenshots, videos, etc. */
-  outputDir: 'artifacts/tests/playwright/raw',
+  outputDir: 'var/tests/playwright/raw',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */

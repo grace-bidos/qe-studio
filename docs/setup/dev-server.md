@@ -4,12 +4,12 @@
 
 ### 起動
 ```bash
-./scripts/dev/start-dev.sh
+./tools/scripts/dev/start-dev.sh
 ```
 
 ### 停止
 ```bash
-./scripts/dev/stop-dev.sh
+./tools/scripts/dev/stop-dev.sh
 ```
 
 または起動中に `Ctrl+C`
@@ -20,7 +20,7 @@
 - **自動クリーンアップ**: 既存のサーバープロセスを安全に停止
 - **順次起動**: Pythonバックエンド → Next.jsフロントエンドの順で起動
 - **ヘルスチェック**: 各サーバーの起動完了を確認
-- **ログ管理**: `artifacts/logs/` 配下にログファイルを集約生成
+- **ログ管理**: `var/logs/` 配下にログファイルを集約生成
 - **リアルタイム監視**: 起動後はリアルタイムでログを表示
 
 ### 起動される内容
@@ -39,7 +39,7 @@
 
 1. **Python仮想環境の準備**
    ```bash
-   cd python-backend
+   cd apps/python-api
    # 推奨: uv で仮想環境を作成
    uv venv
    source .venv/bin/activate
@@ -62,20 +62,20 @@
    netstat -tlnp | grep -E ":3000|:3002|:8001"
    
    # プロセスを手動停止
-   ./scripts/dev/stop-dev.sh
+   ./tools/scripts/dev/stop-dev.sh
    ```
 
 ### ログの確認
 
 ```bash
 # Python バックエンドログ
-tail -f artifacts/logs/backend/python-backend.log
+tail -f var/logs/backend/python-api.log
 
 # Next.js フロントエンドログ  
-tail -f artifacts/logs/frontend/nextjs-frontend.log
+tail -f var/logs/frontend/nextjs-frontend.log
 
 # 両方同時に表示
-tail -f artifacts/logs/backend/python-backend.log artifacts/logs/frontend/nextjs-frontend.log
+tail -f var/logs/backend/python-api.log var/logs/frontend/nextjs-frontend.log
 ```
 
 ## 🎯 機能テスト手順
@@ -103,19 +103,19 @@ tail -f artifacts/logs/backend/python-backend.log artifacts/logs/frontend/nextjs
 
 ```
 qe-studio/
-├── scripts/
+├── tools/
 │   └── dev/
 │       ├── start-dev.sh      # 開発サーバー起動スクリプト
 │       └── stop-dev.sh       # 開発サーバー停止スクリプト
-├── artifacts/
+├── var/
 │   └── logs/             # ログディレクトリ
 │       ├── backend/
-│       │   └── python-backend.log
+│       │   └── python-api.log
 │       └── frontend/
 │           └── nextjs-frontend.log
-├── .python-backend.pid   # Python プロセスID
+├── .python-api.pid   # Python プロセスID
 ├── .nextjs-frontend.pid  # Next.js プロセスID
-└── python-backend/
+└── apps/python-api/
     └── simple_app.py     # FastAPI バックエンド
 ```
 
@@ -132,13 +132,13 @@ qe-studio/
 初回セットアップ後は、以下のコマンドだけで即座に起動できます:
 
 ```bash
-./scripts/dev/start-dev.sh
+./tools/scripts/dev/start-dev.sh
 ```
 
 これで Python + Next.js の両方が自動的に起動し、ブラウザでアクセス可能になります！
 
 ## 🧪 テスト成果物の保存先
 
-- Playwright HTML レポート: `artifacts/tests/playwright/html/index.html`
-- Playwright トレース / スクリーンショット: `artifacts/tests/playwright/raw/`
-- Edge ケース検証スクリプト出力: `artifacts/tests/scripts/edge-cases/`
+- Playwright HTML レポート: `var/tests/playwright/html/index.html`
+- Playwright トレース / スクリーンショット: `var/tests/playwright/raw/`
+- Edge ケース検証スクリプト出力: `var/tests/scripts/edge-cases/`
