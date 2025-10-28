@@ -17,7 +17,7 @@
     "lint": "next lint apps/web",
     "lint:fix": "next lint apps/web --fix",
     "preview": "next build apps/web && next start apps/web",
-    "python:start": "cd apps/python-api && python start_simple.py",
+    "python:start": "cd apps/python-api && uvicorn simple_app:app --reload --host 0.0.0.0 --port 8001",
     "python:install": "cd apps/python-api && pip install -r requirements_simple.txt",
     "start": "next start apps/web",
     "test": "vitest",

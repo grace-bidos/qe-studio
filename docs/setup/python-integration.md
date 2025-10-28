@@ -11,7 +11,7 @@ QE Studio に Python 科学計算機能が統合されました。既存の Type
 npm run python:install
 
 # 手動でのインストール（推奨）
-cd python-backend
+cd apps/python-api
 pip install -r requirements_simple.txt
 ```
 
@@ -22,8 +22,8 @@ pip install -r requirements_simple.txt
 npm run python:start
 
 # 手動で起動
-cd python-backend
-python start_simple.py
+cd apps/python-api
+uvicorn simple_app:app --reload --host 0.0.0.0 --port 8001
 ```
 
 ### 3. Next.js 開発サーバーの起動
@@ -75,19 +75,19 @@ Python API が利用できない場合、既存の TypeScript ロジックに自
 ```
 Next.js Frontend
     ↓ tRPC
-TypeScript API Router (/src/server/api/routers/calculations.ts)
+TypeScript API Router (/apps/web/src/server/api/routers/calculations.ts)
     ↓ HTTP
-Python FastAPI Server (/python-backend/simple_app.py)
+Python FastAPI Server (/apps/python-api/simple_app.py)
     ↓ 
 ASE/Pymatgen/NumPy
 ```
 
 ### 主要ファイル
 
-- `/src/lib/atom-types-async.ts` - 非同期版計算ユーティリティ
-- `/src/server/api/routers/calculations.ts` - tRPC 計算ルーター
-- `/python-backend/simple_app.py` - Python API サーバー
-- `/src/app/_components/enhanced-controls.tsx` - UI 拡張パネル
+- `/apps/web/src/lib/atom-types-async.ts` - 非同期版計算ユーティリティ
+- `/apps/web/src/server/api/routers/calculations.ts` - tRPC 計算ルーター
+- `/apps/python-api/simple_app.py` - Python API サーバー
+- `/apps/web/app/_components/enhanced-controls.tsx` - UI 拡張パネル
 
 ### 環境変数
 
@@ -142,14 +142,14 @@ H -0.500 0.866 0.000
 
 2. **依存関係エラー**
    ```bash
-   cd python-backend
+   cd apps/python-api
    pip install -r requirements_simple.txt
    ```
 
 3. **ポート競合**
    ```bash
-   # 環境変数で変更
-   PORT=8002 python start_simple.py
+   # ポートを指定して起動
+   uvicorn simple_app:app --reload --port 8002
    ```
 
 4. **tRPC エラー**
