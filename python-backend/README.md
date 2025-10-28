@@ -26,17 +26,17 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 ### 2. 依存関係のインストール
 
 ```bash
-# Python仮想環境の作成
-python -m venv venv
+# Python仮想環境の作成 (uv 推奨)
+uv venv  # uv を使用しない場合は python -m venv .venv
 
 # 仮想環境のアクティベート
 # Windows:
-venv\Scripts\activate
+.venv\Scripts\activate
 # Unix/Mac:
-source venv/bin/activate
+source .venv/bin/activate
 
 # 依存関係のインストール
-pip install -r requirements.txt
+uv pip sync requirements.txt  # または pip install -r requirements.txt
 ```
 
 ### 3. サーバーの起動
