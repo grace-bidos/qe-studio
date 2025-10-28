@@ -63,6 +63,7 @@
     "@storybook/addon-essentials": "^8.2.0",
     "@storybook/addon-interactions": "^8.2.0",
     "@storybook/nextjs": "^8.2.0",
+    "@storybook/react-webpack5": "^8.6.14",
     "@storybook/test": "^8.2.0",
     "@tailwindcss/postcss": "^4.0.15",
     "@testing-library/dom": "^10.4.0",
