@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`alignment-4L-6L/${file}`);
 
 function extractXyzFromPwIn(content: string): string {
   // Extract lines between ATOMIC_POSITIONS and K_POINTS
@@ -19,6 +22,9 @@ function extractXyzFromPwIn(content: string): string {
 }
 
 test.describe('4L→A, 6L→B alignment and shift flow', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test('Pastes 4L/6L, aligns, then shifts by selected coords', async ({ page, context }) => {
     // Grant clipboard permissions for localhost
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:3000' });
@@ -138,21 +144,20 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     const htmlContent = fs.readFileSync(dPath, 'utf-8');
     await expect(htmlContent).toMatchSnapshot('export-4l-6l.html');
     // Save artifact
-    fs.mkdirSync(path.resolve(process.cwd(), 'test-results', 'exports'), { recursive: true });
-    fs.copyFileSync(dPath, path.resolve(process.cwd(), 'test-results', 'exports', 'export-4L-6L.html'));
+    fs.copyFileSync(dPath, artifactPath('exports/export-4L-6L.html'));
     page.off('dialog', dialogHandler);
 
     // Copy A and assert exact content
     await page.getByRole('button', { name: 'Copy A' }).click();
     const clipA = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipA).toMatchSnapshot('copy-a.txt');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-a.txt'), clipA, 'utf-8');
+    fs.writeFileSync(artifactPath('exports/copy-a.txt'), clipA, 'utf-8');
 
     // Copy B and assert exact content
     await page.getByRole('button', { name: 'Copy B' }).click();
     const clipB = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipB).toMatchSnapshot('copy-b.txt');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-b.txt'), clipB, 'utf-8');
+    fs.writeFileSync(artifactPath('exports/copy-b.txt'), clipB, 'utf-8');
 
     // Copy C (Distances A-B) and assert exact TSV content
     // The Table C copy button shows an alert on success
@@ -160,6 +165,6 @@ test.describe('4L→A, 6L→B alignment and shift flow', () => {
     await page.getByRole('button', { name: 'クリップボードにコピー (Table C)' }).click();
     const clipC = await page.evaluate(async () => await navigator.clipboard.readText());
     await expect(clipC).toMatchSnapshot('copy-c.tsv');
-    fs.writeFileSync(path.resolve(process.cwd(), 'test-results', 'exports', 'copy-c.tsv'), clipC, 'utf-8');
+    fs.writeFileSync(artifactPath('exports/copy-c.tsv'), clipC, 'utf-8');
   });
 });

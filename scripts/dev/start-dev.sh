@@ -17,6 +17,12 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
+# ログ保存ディレクトリの定義
+ARTIFACTS_DIR="artifacts"
+LOG_ROOT="${ARTIFACTS_DIR}/logs"
+FRONTEND_LOG_DIR="${LOG_ROOT}/frontend"
+BACKEND_LOG_DIR="${LOG_ROOT}/backend"
+
 # ロゴ表示
 echo -e "${BLUE}"
 echo "╔══════════════════════════════════════╗"
@@ -38,21 +44,27 @@ pkill -f "next dev" 2>/dev/null || true
 sleep 2
 
 # Python仮想環境の確認
-if [[ ! -d "python-backend/venv" ]]; then
-    echo -e "${RED}Error: Python仮想環境が見つかりません (python-backend/venv)${NC}"
-    echo "以下のコマンドで仮想環境を作成してください:"
-    echo "cd python-backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements_simple.txt"
+PY_VENV_PATH=""
+if [[ -d "python-backend/.venv" ]]; then
+    PY_VENV_PATH=".venv"
+elif [[ -d "python-backend/venv" ]]; then
+    PY_VENV_PATH="venv"
+else
+    echo -e "${RED}Error: Python仮想環境が見つかりません (python-backend/.venv または python-backend/venv)${NC}"
+    echo "以下のいずれかのコマンドで仮想環境を作成してください (uv 推奨):"
+    echo "cd python-backend && uv venv"
+    echo "uv を使わない場合: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements_simple.txt"
     exit 1
 fi
 
 # ログディレクトリの作成
-mkdir -p logs
+mkdir -p "${FRONTEND_LOG_DIR}" "${BACKEND_LOG_DIR}"
 
 # Pythonバックエンドの起動
 echo -e "${BLUE}1. Pythonバックエンドサーバーを起動中...${NC}"
 cd python-backend
-source venv/bin/activate
-nohup python simple_app.py > ../logs/python-backend.log 2>&1 &
+source "${PY_VENV_PATH}/bin/activate"
+nohup python simple_app.py > "../${BACKEND_LOG_DIR}/python-backend.log" 2>&1 &
 PYTHON_PID=$!
 cd ..
 
@@ -65,7 +77,7 @@ for i in {1..30}; do
     fi
     if [[ $i -eq 30 ]]; then
         echo -e "${RED}   ✗ Pythonバックエンドの起動に失敗しました${NC}"
-        echo "ログを確認してください: tail -f logs/python-backend.log"
+        echo "ログを確認してください: tail -f ${BACKEND_LOG_DIR}/python-backend.log"
         kill $PYTHON_PID 2>/dev/null || true
         exit 1
     fi
@@ -74,7 +86,7 @@ done
 
 # Next.jsフロントエンドの起動
 echo -e "${BLUE}2. Next.jsフロントエンドサーバーを起動中...${NC}"
-nohup npm run dev > logs/nextjs-frontend.log 2>&1 &
+nohup npm run dev > "${FRONTEND_LOG_DIR}/nextjs-frontend.log" 2>&1 &
 NEXTJS_PID=$!
 
 # Next.jsサーバーの起動待機
@@ -90,7 +102,7 @@ for i in {1..60}; do
     fi
     if [[ $i -eq 60 ]]; then
         echo -e "${RED}   ✗ Next.jsフロントエンドの起動に失敗しました${NC}"
-        echo "ログを確認してください: tail -f logs/nextjs-frontend.log"
+        echo "ログを確認してください: tail -f ${FRONTEND_LOG_DIR}/nextjs-frontend.log"
         kill $PYTHON_PID $NEXTJS_PID 2>/dev/null || true
         exit 1
     fi
@@ -114,8 +126,8 @@ echo -e "   • フロントエンド: ${GREEN}http://localhost:${FRONTEND_PORT}
 echo -e "   • バックエンドAPI: ${GREEN}http://localhost:8001${NC}"
 echo ""
 echo -e "${BLUE}📝 ログファイル:${NC}"
-echo -e "   • Python: ${YELLOW}logs/python-backend.log${NC}"
-echo -e "   • Next.js: ${YELLOW}logs/nextjs-frontend.log${NC}"
+echo -e "   • Python: ${YELLOW}${BACKEND_LOG_DIR}/python-backend.log${NC}"
+echo -e "   • Next.js: ${YELLOW}${FRONTEND_LOG_DIR}/nextjs-frontend.log${NC}"
 echo ""
 echo -e "${BLUE}🛑 サーバー停止:${NC}"
 echo -e "   • ${YELLOW}./scripts/dev/stop-dev.sh${NC} または ${YELLOW}Ctrl+C${NC}"
@@ -138,4 +150,4 @@ echo "----------------------------------------"
 trap 'echo -e "\n${YELLOW}サーバーを停止中...${NC}"; kill $PYTHON_PID $NEXTJS_PID 2>/dev/null || true; rm -f .python-backend.pid .nextjs-frontend.pid; exit 0' INT
 
 # ログを並行表示
-tail -f logs/python-backend.log logs/nextjs-frontend.log
+tail -f "${BACKEND_LOG_DIR}/python-backend.log" "${FRONTEND_LOG_DIR}/nextjs-frontend.log"

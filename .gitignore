@@ -37,6 +37,9 @@ __pycache__/
 .Python
 env/
 venv/
+**/venv/
+**/.venv/
+.venvs/
 ENV/
 env.bak/
 venv.bak/
@@ -109,9 +112,8 @@ temp_verification.py
 docs/onetime/*.zip
 docs_src/**/*.zip
 
-# playwright test results
-playwright-report/
-test-results/
+# Local artifacts (logs, test outputs, coverage, etc.)
+artifacts/
 
 # Prevent nested clones
 qe-studio/

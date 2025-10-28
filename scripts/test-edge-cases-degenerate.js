@@ -9,12 +9,10 @@ import fs from 'fs';
 import path from 'path';
 
 const PYTHON_API_URL = 'http://localhost:8001';
-const TEST_RESULTS_DIR = './test-results';
+const TEST_RESULTS_DIR = path.resolve(process.cwd(), 'artifacts/tests/scripts/edge-cases');
 
 // テスト結果保存用ディレクトリ作成
-if (!fs.existsSync(TEST_RESULTS_DIR)) {
-  fs.mkdirSync(TEST_RESULTS_DIR, { recursive: true });
-}
+fs.mkdirSync(TEST_RESULTS_DIR, { recursive: true });
 
 // TypeScriptフォールバック実装
 function fallbackAlignStructures(referenceAtoms, targetAtoms, referenceIndices, targetIndices, alignmentMethod) {

@@ -20,7 +20,7 @@
 - **自動クリーンアップ**: 既存のサーバープロセスを安全に停止
 - **順次起動**: Pythonバックエンド → Next.jsフロントエンドの順で起動
 - **ヘルスチェック**: 各サーバーの起動完了を確認
-- **ログ管理**: `logs/` ディレクトリにログファイルを生成
+- **ログ管理**: `artifacts/logs/` 配下にログファイルを集約生成
 - **リアルタイム監視**: 起動後はリアルタイムでログを表示
 
 ### 起動される内容
@@ -40,8 +40,14 @@
 1. **Python仮想環境の準備**
    ```bash
    cd python-backend
-   python3 -m venv venv
-   source venv/bin/activate
+   # 推奨: uv で仮想環境を作成
+   uv venv
+   source .venv/bin/activate
+   uv pip sync requirements_simple.txt
+
+   # もしくは標準ライブラリの venv
+   python3 -m venv .venv
+   source .venv/bin/activate
    pip install -r requirements_simple.txt
    ```
 
@@ -63,13 +69,13 @@
 
 ```bash
 # Python バックエンドログ
-tail -f logs/python-backend.log
+tail -f artifacts/logs/backend/python-backend.log
 
 # Next.js フロントエンドログ  
-tail -f logs/nextjs-frontend.log
+tail -f artifacts/logs/frontend/nextjs-frontend.log
 
 # 両方同時に表示
-tail -f logs/*.log
+tail -f artifacts/logs/backend/python-backend.log artifacts/logs/frontend/nextjs-frontend.log
 ```
 
 ## 🎯 機能テスト手順
@@ -101,9 +107,12 @@ qe-studio/
 │   └── dev/
 │       ├── start-dev.sh      # 開発サーバー起動スクリプト
 │       └── stop-dev.sh       # 開発サーバー停止スクリプト
-├── logs/                 # ログディレクトリ
-│   ├── python-backend.log
-│   └── nextjs-frontend.log
+├── artifacts/
+│   └── logs/             # ログディレクトリ
+│       ├── backend/
+│       │   └── python-backend.log
+│       └── frontend/
+│           └── nextjs-frontend.log
 ├── .python-backend.pid   # Python プロセスID
 ├── .nextjs-frontend.pid  # Next.js プロセスID
 └── python-backend/
@@ -127,3 +136,9 @@ qe-studio/
 ```
 
 これで Python + Next.js の両方が自動的に起動し、ブラウザでアクセス可能になります！
+
+## 🧪 テスト成果物の保存先
+
+- Playwright HTML レポート: `artifacts/tests/playwright/html/index.html`
+- Playwright トレース / スクリーンショット: `artifacts/tests/playwright/raw/`
+- Edge ケース検証スクリプト出力: `artifacts/tests/scripts/edge-cases/`

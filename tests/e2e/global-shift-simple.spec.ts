@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`global-shift-simple/${file}`);
 
 test.describe('Global Shift Simple Test - Issue #1', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     // Navigate to the application homepage
     await page.goto('/');
@@ -40,7 +46,7 @@ test.describe('Global Shift Simple Test - Issue #1', () => {
     
     // Take a screenshot for debugging
     await page.screenshot({ 
-      path: 'test-results/simple-structure-check.png',
+      path: artifactPath('simple-structure-check.png'),
       fullPage: true 
     });
     
@@ -95,7 +101,7 @@ test.describe('Global Shift Simple Test - Issue #1', () => {
     
     // Take screenshot before checking values
     await page.screenshot({ 
-      path: 'test-results/after-row-selection.png',
+      path: artifactPath('after-row-selection.png'),
       fullPage: true 
     });
     
@@ -138,7 +144,7 @@ test.describe('Global Shift Simple Test - Issue #1', () => {
     
     // Take screenshot with shift enabled
     await page.screenshot({ 
-      path: 'test-results/shift-enabled.png',
+      path: artifactPath('shift-enabled.png'),
       fullPage: true 
     });
     
@@ -151,7 +157,7 @@ test.describe('Global Shift Simple Test - Issue #1', () => {
     
     // Take screenshot with shift disabled
     await page.screenshot({ 
-      path: 'test-results/shift-disabled.png',
+      path: artifactPath('shift-disabled.png'),
       fullPage: true 
     });
     

@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`ngl-deep-debug/${file}`);
 
 test.describe('NGL Deep Debug Tests', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     // Capture all console messages
     page.on('console', msg => {
@@ -220,7 +226,7 @@ END`;
 
     // Final screenshot
     await page.screenshot({ 
-      path: 'test-results/deep-debug-final.png',
+      path: artifactPath('deep-debug-final.png'),
       fullPage: true 
     });
   });
@@ -267,7 +273,7 @@ END`;
     await page.waitForTimeout(5000);
 
     await page.screenshot({ 
-      path: 'test-results/component-mounting-test.png',
+      path: artifactPath('component-mounting-test.png'),
       fullPage: true 
     });
   });

@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`global-shift-functionality/${file}`);
 
 test.describe('Global Shift Functionality - Issue #1', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     // Navigate to the application homepage
     await page.goto('/');
@@ -392,7 +398,7 @@ test.describe('Global Shift Functionality - Issue #1', () => {
     
     // Step 1: Initial state
     await page.screenshot({ 
-      path: 'test-results/global-shift-initial.png',
+      path: artifactPath('global-shift-initial.png'),
       fullPage: true 
     });
     
@@ -414,7 +420,7 @@ test.describe('Global Shift Functionality - Issue #1', () => {
     
     // Step 3: Screenshot with global shift enabled
     await page.screenshot({ 
-      path: 'test-results/global-shift-enabled.png',
+      path: artifactPath('global-shift-enabled.png'),
       fullPage: true 
     });
     
@@ -424,7 +430,7 @@ test.describe('Global Shift Functionality - Issue #1', () => {
     await page.waitForTimeout(1000);
     
     await page.screenshot({ 
-      path: 'test-results/global-shift-reverted.png',
+      path: artifactPath('global-shift-reverted.png'),
       fullPage: true 
     });
     

@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`ngl-quick-test/${file}`);
 
 test.describe('NGL Quick Fix Test', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     page.on('console', msg => {
       console.log(`📝 Console [${msg.type()}]:`, msg.text());
@@ -45,7 +51,7 @@ test.describe('NGL Quick Fix Test', () => {
 
     // Take screenshot
     await page.screenshot({ 
-      path: 'test-results/ngl-quick-fix-test.png',
+      path: artifactPath('ngl-quick-fix-test.png'),
       fullPage: true 
     });
 

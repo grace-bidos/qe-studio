@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`molecular-coordinate-editor-fixed/${file}`);
 
 test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     // Navigate to the application homepage
     await page.goto('/');
@@ -18,7 +24,7 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
     
     // Take a screenshot of the main page
     await page.screenshot({ 
-      path: 'test-results/homepage-full-fixed.png', 
+      path: artifactPath('homepage-full-fixed.png'), 
       fullPage: true 
     });
   });
@@ -36,7 +42,7 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
     
     // Take a screenshot of the AtomicCoordinateEditor
     await page.screenshot({ 
-      path: 'test-results/atomic-coordinate-editor-fixed.png',
+      path: artifactPath('atomic-coordinate-editor-fixed.png'),
       clip: { x: 0, y: 0, width: 1280, height: 800 }
     });
   });
@@ -130,7 +136,7 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
     
     // Take a screenshot with 3D viewer enabled
     await page.screenshot({ 
-      path: 'test-results/3d-viewer-enabled-fixed.png',
+      path: artifactPath('3d-viewer-enabled-fixed.png'),
       clip: { x: 0, y: 0, width: 1280, height: 800 }
     });
     
@@ -239,10 +245,10 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
   test('should test responsive layout', async ({ page }) => {
     // Test at different viewport sizes
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.screenshot({ path: 'test-results/layout-desktop-fixed.png', fullPage: true });
+    await page.screenshot({ path: artifactPath('layout-desktop-fixed.png'), fullPage: true });
     
     await page.setViewportSize({ width: 1024, height: 768 });
-    await page.screenshot({ path: 'test-results/layout-tablet-fixed.png', fullPage: true });
+    await page.screenshot({ path: artifactPath('layout-tablet-fixed.png'), fullPage: true });
     
     // Verify main components are still visible at smaller size
     await expect(page.locator('h1:has-text("原子座標エディタ")')).toBeVisible();
@@ -265,7 +271,7 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
     
     // Take screenshot of the legacy section
     await page.screenshot({ 
-      path: 'test-results/legacy-viewers-fixed.png',
+      path: artifactPath('legacy-viewers-fixed.png'),
       clip: { x: 0, y: 600, width: 1280, height: 800 }
     });
     
@@ -313,7 +319,7 @@ test.describe('Molecular Coordinate Editor Application - Fixed Version', () => {
     // 7. Wait for rendering and take final screenshot
     await page.waitForTimeout(3000);
     await page.screenshot({ 
-      path: 'test-results/complete-workflow-fixed.png',
+      path: artifactPath('complete-workflow-fixed.png'),
       fullPage: true 
     });
     

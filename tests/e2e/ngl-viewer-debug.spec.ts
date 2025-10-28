@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { ensurePlaywrightArtifactsRoot, playwrightArtifactPath } from '../utils/artifacts';
+
+const artifactPath = (file: string) => playwrightArtifactPath(`ngl-viewer-debug/${file}`);
 
 test.describe('NGL Viewer Debug Tests', () => {
+  test.beforeAll(() => {
+    ensurePlaywrightArtifactsRoot();
+  });
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
@@ -12,7 +18,7 @@ test.describe('NGL Viewer Debug Tests', () => {
     
     // Take initial screenshot
     await page.screenshot({ 
-      path: 'test-results/debug-initial.png',
+      path: artifactPath('debug-initial.png'),
       fullPage: true 
     });
     console.log('📸 Initial screenshot taken');
@@ -43,7 +49,7 @@ test.describe('NGL Viewer Debug Tests', () => {
 
     // Take screenshot after enabling display
     await page.screenshot({ 
-      path: 'test-results/debug-after-enable.png',
+      path: artifactPath('debug-after-enable.png'),
       fullPage: true 
     });
     console.log('📸 Screenshot after enabling display taken');
@@ -74,7 +80,7 @@ test.describe('NGL Viewer Debug Tests', () => {
 
     // Final screenshot
     await page.screenshot({ 
-      path: 'test-results/debug-final.png',
+      path: artifactPath('debug-final.png'),
       fullPage: true 
     });
     console.log('📸 Final screenshot taken');
@@ -96,7 +102,7 @@ test.describe('NGL Viewer Debug Tests', () => {
     }
 
     await page.waitForTimeout(2000);
-    await page.screenshot({ path: 'test-results/step1-display-a.png', fullPage: true });
+    await page.screenshot({ path: artifactPath('step1-display-a.png'), fullPage: true });
 
     // Step 2: Enable display B
     for (const label of labels) {
@@ -110,7 +116,7 @@ test.describe('NGL Viewer Debug Tests', () => {
     }
 
     await page.waitForTimeout(3000);
-    await page.screenshot({ path: 'test-results/step2-display-b.png', fullPage: true });
+    await page.screenshot({ path: artifactPath('step2-display-b.png'), fullPage: true });
 
     // Step 3: Check for network errors
     const responses = [];
