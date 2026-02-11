@@ -112,3 +112,10 @@ test-results/
 
 # Prevent nested clones
 qe-studio/
+
+# Sensitive thesis reference and environment files
+docs_md/thesis_ref/
+docs_src/thesis_ref/
+*卒論*.md
+.env.vercel
+.env.production
