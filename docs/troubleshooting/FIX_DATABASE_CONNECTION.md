@@ -5,9 +5,9 @@
 - ✅ Vercelデプロイは成功
 - ❌ DATABASE_URLのパスワードが間違っている可能性
 
-現在のDATABASE_URL:
+現在のDATABASE_URL（例）:
 ```
-postgresql://postgres:<redacted-password>@db.<project-ref>.supabase.co:5432/postgres
+postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
 ```
 
 ## 【緊急修正】正しいパスワードを設定
@@ -30,7 +30,7 @@ postgresql://postgres:<redacted-password>@db.<project-ref>.supabase.co:5432/post
 2. `DATABASE_URL` を編集
 3. 新しい値:
    ```
-   postgresql://postgres:[新しいパスワード]@db.<project-ref>.supabase.co:5432/postgres
+   postgresql://postgres:[新しいパスワード]@db.[PROJECT-REF].supabase.co:5432/postgres
    ```
 4. Production, Preview, Development 全てにチェック
 5. Save

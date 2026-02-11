@@ -6,6 +6,8 @@ import { z } from "zod";
 
 import { db } from "~/server/db";
 
+const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
+
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
  * object and keep type safety.
@@ -127,7 +129,7 @@ export const authConfig = {
       user: {
         ...session.user,
         id: user.id,
-        isAdmin: user.email === "admin@example.invalid",
+        isAdmin: !!adminEmail && user.email?.toLowerCase() === adminEmail,
       },
     }),
   },

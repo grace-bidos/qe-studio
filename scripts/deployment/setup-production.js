@@ -43,6 +43,6 @@ try {
 console.log('🎉 セットアップ完了！\n');
 console.log('次の手順:');
 console.log('1. https://your-app.vercel.app/auth/signin にアクセス');
-console.log('2. 管理者（admin@example.invalid）でサインアップ');
+console.log('2. 管理者アカウント（ADMIN_EMAIL）でサインアップ');
 console.log('3. https://your-app.vercel.app/admin で管理画面を確認');
 console.log('4. テストユーザーを招待して承認フローをテスト');

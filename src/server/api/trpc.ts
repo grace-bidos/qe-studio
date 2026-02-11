@@ -135,7 +135,7 @@ export const protectedProcedure = t.procedure
 /**
  * Admin-only procedure
  * 
- * Only accessible to users with admin privileges (admin@example.invalid)
+ * Only accessible to users with admin privileges.
  */
 export const adminProcedure = protectedProcedure
   .use(({ ctx, next }) => {
